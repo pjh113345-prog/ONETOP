@@ -234,9 +234,10 @@ const TESTS_VOC1 = [
   {id:"w1",name:"본문 단어 시험",pass:0,parts:[["ek",35],["ke",35]],how:"본문에 나온 어휘·숙어만 나와요. 영어→한국어 35, 한국어→영어 35문제가 차례로 나와요."},
   TESTS_STD[TESTS_STD.length-1]
 ];
-/* [최종 단어시험](11/30 준호): 위례고2 책 전부(올림포스 고2 13–16강 · 올림포스 고2 기출) 본문 단어 합본, 영어 보고 한국어 뜻 고르기, 다 맞혀야 통과 */
+/* [최종 단어시험](11/30·12/01 준호): 위례고2 책 전부(올림포스 고2 13–16강 · 올림포스 고2 기출) 본문 단어 311개 은행에서 매번 랜덤 70문제.
+   지난번에 틀린 단어가 먼저 나오고, 그다음 아직 안 본 단어 → 본 단어 순. 다 맞혀야 통과, 틀린 것만 재시험 */
 const TESTS_FIN = [
-  {id:"f1",name:"최종 단어시험",pass:0,parts:[["ek",311]],how:"위례고2 책 전부(올림포스 고2 13–16강 · 올림포스 고2 기출)의 본문 어휘·숙어 311개가 모두 나와요. 영어를 보고 한국어 뜻을 고르세요. 껐다 켜도 이어서 풀 수 있어요."},
+  {id:"f1",name:"최종 단어시험",fin:true,pass:0,parts:[["ek",70]],how:"위례고2 책 전부(올림포스 고2 13–16강 · 올림포스 고2 기출) 본문 어휘·숙어 311개 중에서 매번 랜덤 70문제가 나와요. 지난번에 틀린 단어는 다음 시험에 꼭 다시 나와요."},
   TESTS_STD[TESTS_STD.length-1]
 ];
 const testsFor = m=>m.tests==="fin"?TESTS_FIN:m.tests==="voc1"?TESTS_VOC1:m.tests==="voc2"?TESTS_VOC2:m.tests==="voc"?TESTS_VOC:m.tests==="pen"?TESTS_PEN:TESTS_STD;
@@ -259,6 +260,27 @@ const total = t=>t.parts.reduce((a,[,n])=>a+n,0);
 const poolOf = s=>s==="sac"?[...DATA.sac1,...DATA.sac2]:s==="gox"?DATA.gram:DATA[s];
 const partTxt = t=>t.sum||t.parts.map(([s,n])=>`${SUB[s].label} ${n}${s==="order"?"문장":""}`).join(" · ");
 const timeTxt = t=>[...new Set(t.parts.map(([s])=>SUB[s].time))].map(x=>x+"초").join("·");
+
+
+/* 최종 단어시험: 이름별 기록(이 폰·브라우저에만) m=다시 볼 틀린 단어, s=본 단어 */
+const FKEY=name=>"wt6-finrec-"+META.key+"-"+String(name).replace(/\s+/g," ").trim();
+function finLoad(name){try{const o=JSON.parse(localStorage.getItem(FKEY(name))||"{}");return {m:(o&&o.m)||{},s:(o&&o.s)||{}}}catch(e){return {m:{},s:{}}}}
+function finSave(name,o){try{localStorage.setItem(FKEY(name),JSON.stringify(o))}catch(e){}}
+function finDraw(n){
+  const name=(LS.get("wt-name")||"").trim(),R=finLoad(name),bank=DATA.ek;
+  const miss=shuffle(bank.filter(q=>R.m[q.word])),fresh=shuffle(bank.filter(q=>!R.m[q.word]&&!R.s[q.word])),old=shuffle(bank.filter(q=>!R.m[q.word]&&R.s[q.word]));
+  return [...miss,...fresh,...old].slice(0,n).map(q=>({...q,_t:"ek"}));
+}
+function finHit(q,ok){try{
+  if(!G||!G.t||!G.t.fin||q._t!=="ek")return;const w=(q._o||q).word,R=finLoad(G.name);
+  if(!ok){R.m[w]=1;R.s[w]=1}else if(!G.retry){delete R.m[w];R.s[w]=1}else return;
+  finSave(G.name,R);
+}catch(e){}}
+function finLine(name){
+  name=(name||"").trim();if(!name)return "";const R=finLoad(name),N=DATA.ek.length;
+  const seen=DATA.ek.filter(q=>R.s[q.word]).length,miss=DATA.ek.filter(q=>R.m[q.word]).length;
+  return `<li><b>📈 ${esc(name)}: 지금까지 본 단어 ${seen} / ${N}개${miss?` · 다시 나올 틀린 단어 ${miss}개 (이번 시험에 꼭 나와요)`:""}</b></li>`;
+}
 
 /* sound */
 let soundOn = LS.get("wt-sound")!=="off", actx=null;
@@ -295,7 +317,7 @@ function renderStart(){
       <li><b>${NUMS[TESTS.indexOf(t)]} ${t.name}: ${t.how}</b></li>
       <li>모두 ${n}문제예요. 제한시간은 ${t.parts.some(([s])=>s!=="ek"&&s!=="ke"&&s!=="sac")?"단어 7초, 어휘 빈칸 15초, 문법 빈칸 20초, 순서배열 50초":"한 문제당 7초"}예요. 시간이 지나면 오답이에요.</li>
       <li>열 때마다 전체 문제은행에서 새로 랜덤으로 뽑혀요. 보기도 매번 섞여요.</li>
-      <li class="passrule"><b>통과 기준: ${passMax(t)?"틀린 개수 "+passMax(t)+"개 이하":"모두 맞혀야 통과 (틀린 것만 다 맞힐 때까지 재시험)"}</b></li>
+      ${t.fin?finLine(name):""}<li class="passrule"><b>통과 기준: ${passMax(t)?"틀린 개수 "+passMax(t)+"개 이하":"모두 맞혀야 통과 (틀린 것만 다 맞힐 때까지 재시험)"}</b></li>
     </ul>
     <button type="button" class="btn ghost" id="note">📒 내 오답 노트${name.trim()?` (${Object.keys(noteLoad(name)).length}개)`:""}</button>
     <button type="button" class="toggle" id="snd" aria-pressed="${soundOn}"><span class="sw"></span><span>효과음 ${soundOn?"켜짐":"꺼짐"}</span></button>
@@ -322,6 +344,7 @@ function renderStart(){
 function pickWrong(q){const p=q.pool||[];if(p.length<3)return q.fixed;const bad=new Set((q.clash||[]).map(([i,j])=>i+"-"+j));const out=q.traps?[0]:[];for(const i of shuffle(p.map((_,k)=>k)).filter(i=>!out.includes(i))){if(out.every(j=>!bad.has(Math.min(i,j)+"-"+Math.max(i,j))))out.push(i);if(out.length===3)break}return out.length===3?out.map(i=>p[i]):q.fixed}
 function draw(t){
   const out=[];
+  if(t.fin)return finDraw(total(t));
   for(const [s,n,pools] of t.parts){
     if(pools){const seen=new Set(out.filter(q=>q._t===s).map(q=>q.word));out.push(...shuffle(pools.flatMap(k=>DATA[k])).filter(q=>!q.word||(!seen.has(q.word)&&seen.add(q.word))).slice(0,n).map(q=>({...q,_t:s})));continue} // 같은 단어가 두 은행에 있어도 한 번만
     let src=poolOf(s);
@@ -402,13 +425,13 @@ const CHEERS={3:"좋아요! 3연속 🔥",5:"불붙었다! 5연속",7:"멈출 �
 function scoreIt(ok,anchor){
   const total=SUB[G.qs[G.i]._t].time*1000,left=Math.max(0,total-(performance.now()-t0));
   if(ok){
-    G.combo++;G.correct++;G.maxCombo=Math.max(G.maxCombo,G.combo);
+    finHit(G.qs[G.i],true);G.combo++;G.correct++;G.maxCombo=Math.max(G.maxCombo,G.combo);
     const gain=100+Math.round(left/total*100)+Math.min((G.combo-1)*50,250);G.score+=gain;
     const f=document.createElement("div");f.className="float";f.textContent="+"+gain;$("#card").appendChild(f);
     if(anchor){const r=anchor.getBoundingClientRect();confetti(26,r.left+r.width/2,r.top+r.height/2,4)}sfxRight(G.combo);
     if(CHEERS[G.combo]||(G.combo>10&&G.combo%5===0)){const c=document.createElement("div");c.className="cheer";c.textContent=CHEERS[G.combo]||`${G.combo}연속! 대단해요`;document.body.appendChild(c);setTimeout(()=>c.remove(),1300)}
   }else{
-    G.combo=0;G.wrong.push(G.qs[G.i]);noteAdd(G.qs[G.i]);
+    G.combo=0;G.wrong.push(G.qs[G.i]);noteAdd(G.qs[G.i]);finHit(G.qs[G.i],false);
     app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake");
     const fl=$("#flash");fl.classList.remove("go");void fl.offsetWidth;fl.classList.add("go");sfxWrong();
   }
@@ -561,7 +584,7 @@ function renderResult(){
   app.innerHTML=`<div style="display:grid;gap:12px">
    <div class="panel">
     <div class="grade"><div class="g g-${grade}">${grade}</div><div><div class="which">${NUMS[TESTS.indexOf(t)]} ${esc(t.name)}${G.retry?" · 틀린 문제 재시험":""} · ${esc(META.short)}</div><h2>${esc(G.name)} · ${label}</h2><p class="hint">${G.correct} / ${n} 정답 (${Math.round(pct*100)}%)</p></div></div>
-    <div class="when">📅 응시 날짜 <b>${when}</b></div>
+    <div class="when">📅 응시 날짜 <b>${when}</b></div>${G.t.fin&&!G.retry&&G.wrong.length?`<div class="when">🔁 틀린 ${G.wrong.length}개는 다음 최종 단어시험에 꼭 다시 나와요.</div>`:""}
     <div class="pass${passed?"":" fail"}"><span class="big">${passed?"통과":"재시험"}</span><p>틀린 개수 ${G.wrong.length}개 · 통과 기준 ${pm?pm+"개 이하":"모두 맞히기"}${passed?"":`<br>${G.wrong.length-pm}개 더 맞혀야 통과예요.`}${!passed&&t.pen?`<br><b>통과할 때까지 틀린 것만 다시 풀어야 해요.</b>`:""}</p></div>
     <div class="stats"><div class="stat"><b>${G.score.toLocaleString()}</b><span>게임 점수</span></div><div class="stat"><b>${G.correct}/${n}</b><span>맞힌 문제</span></div><div class="stat"><b>×${G.maxCombo}</b><span>최고 콤보</span></div></div>
     <button class="btn" id="cp">결과 복사해서 선생님께 보내기</button>
