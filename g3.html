@@ -180,6 +180,11 @@ textarea.txt{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1.5
 .tq p{margin:0}
 .tq .sen{font-weight:700;font-size:14px}
 .tq ol{list-style:none;margin:2px 0 0;padding:0 0 0 12px;display:grid;grid-template-columns:1fr 1fr;gap:0 8px;font-size:12.5px}
+.twq{list-style:none;padding:0;margin:4px 0 0;columns:2;column-gap:26px;column-rule:1px solid #ddd}
+.twq li{break-inside:avoid;display:grid;grid-template-columns:28px auto 1fr;align-items:end;gap:6px;padding:9px 0 7px;font-size:15px}
+.twq .twn{color:#555;font-size:13px;text-align:right}
+.twq .sen{font-weight:700;white-space:nowrap}
+.twq .twline{border-bottom:1px solid #777;height:20px;min-width:90px}
 .tkeys{list-style:none;padding:0;margin:6px 0 0;columns:2;column-gap:22px;column-rule:1px solid #ddd;font-size:13.5px}
 .tkeys li{break-inside:avoid;padding:4px 0;border-bottom:1px dotted #ccc}
 .tkeys .sen{font-weight:700}
@@ -619,10 +624,10 @@ function otShufDiff(a){if(a.length<2)return [...a];let b,t=0;do{b=shuffle([...a]
 function otTeacherSheet(meta,name,date,es){
   const base=es.filter(e=>["ek","ke","sac"].includes(e.q._t)).map(e=>({...e.q,_t:e.q._t==="gox"?"gram":e.q._t}));
   const v1=shuffle([...base]),v2=otShufDiff(v1);
-  const ver=(n,list)=>{const qs=list.map(q=>prepOne(q));
-    const page=`<article class="sheet fit1"><div class="shead"><b><span class="tver">버전 ${n}</span>원탑영어학원 · ${esc(meta.short)} 오답 단어 시험</b><span>${qs.length}문제</span></div><div class="sinfo"><span>이름: <b>${esc(name)}</b></span><span>오답 기록: ${esc(date)}</span><span>점수: ______ / ${qs.length}</span></div><p class="tins">${q0head(qs)}</p>
-      <div class="tqs">${qs.map((q,i)=>`<div class="tq"><p><b>${i+1}.</b> ${q._t==="ke"?`<b>${esc(q.meaning)}</b>`:`<span class="sen" lang="en">${esc(q.word)}</span>`}${q.type?` <small>${esc(q.type)}</small>`:""}</p><ol>${q.opts.map((o,k)=>`<li${q._t==="ke"?' class="sen" lang="en"':""}>${NUMS[k]} ${esc(o)}</li>`).join("")}</ol></div>`).join("")}</div></article>`;
-    const key=`<article class="sheet fit1"><div class="shead"><b><span class="tver">버전 ${n}</span>정답 · ${esc(meta.short)} 오답 단어 시험</b><span>${esc(name)}</span></div><ol class="tkeys">${qs.map((q,i)=>`<li><b>${i+1}.</b> <span class="sen" lang="en">${esc(q._t==="ke"?q.meaning:q.word)}</span><span class="ka">${NUMS[q.ans]}</span>${esc(q.opts[q.ans])}</li>`).join("")}</ol></article>`;
+  const ver=(n,qs)=>{
+    const page=`<article class="sheet fit1"><div class="shead"><b><span class="tver">버전 ${n}</span>원탑영어학원 · ${esc(meta.short)} 오답 단어 시험</b><span>${qs.length}문제</span></div><div class="sinfo"><span>이름: <b>${esc(name)}</b></span><span>오답 기록: ${esc(date)}</span><span>점수: ______ / ${qs.length}</span></div><p class="tins">영어 단어의 뜻을 우리말로 쓰시오.</p>
+      <ol class="twq">${qs.map((q,i)=>`<li><span class="twn">${i+1}.</span><span class="sen" lang="en">${esc(q.word)}</span><span class="twline"></span></li>`).join("")}</ol></article>`;
+    const key=`<article class="sheet fit1"><div class="shead"><b><span class="tver">버전 ${n}</span>정답 · ${esc(meta.short)} 오답 단어 시험</b><span>${esc(name)}</span></div><ol class="tkeys">${qs.map((q,i)=>`<li><b>${i+1}.</b> <span class="sen" lang="en">${esc(q.word)}</span> <small>${esc(q.type||"")}</small> <b class="ka">${esc(q.meaning||q.ans||"")}</b></li>`).join("")}</ol></article>`;
     return [page,key]};
   const [p1,k1]=ver(1,v1),[p2,k2]=ver(2,v2);
   return (p1+p2+k1+k2).replace('<article class="sheet fit1">',`<article class="sheet fit1" data-fn="원탑_오답시험지_버전1·2_${esc(String(name).replace(/[\\/:*?"<>|\s]+/g,""))}">`);
