@@ -315,6 +315,8 @@ const timeTxt = t=>[...new Set(t.parts.map(([s])=>SUB[s].time))].map(x=>x+"초")
 function wkNotes(name,days){const from=dayStr(-(days-1)),m={};for(const k in ALL){let n={};try{n=JSON.parse(localStorage.getItem("wt6-note-"+ALL[k].meta.key+"-"+clean(name))||"{}")||{}}catch(e){}
   for(const key in n){const e=n[key];if(!e||!e.q||e.q._t!=="ek"||!e.last||String(e.last).slice(0,10)<from)continue;const w=e.q.word;if(m[w]){m[w].c+=e.c||1;if(e.last>m[w].last)m[w].last=e.last}else m[w]={q:e.q,c:e.c||1,last:e.last}}}
   return Object.values(m).sort((a,b)=>b.c-a.c||(b.last>a.last?1:-1))}
+function wkRange(wk){const a=new Date(G3_START);a.setDate(a.getDate()+(wk-1)*7);const b=new Date(a);b.setDate(b.getDate()+4);return `${a.getMonth()+1}월 ${a.getDate()}일~${b.getMonth()+1}월 ${b.getDate()}일`}
+function wkWeekNotes(name,wk){return wkNotes(name,100000).filter(e=>{const L=ALL[e.q.lesson];return L&&L.meta.week===wk})}
 function g3All(){const ek=[];for(const k in ALL)ek.push(...ALL[k].data.ek);return {meta:{short:"고3",code:"원탑고3"},data:{ek,ke:[],sac1:[],sac2:[],vocab:[],gram:[],order:[]}}}
 function renderWeek(name){
   const es=wkNotes(name,7),per=`${mdStr(dayStr(-6))}~${mdStr(dayStr(0))}`;
@@ -588,12 +590,12 @@ function renderNote(name){
   const n=noteLoad(name),es=Object.values(n).sort((a,b)=>b.c-a.c||(b.last>a.last?1:-1));
   const groups=Object.keys(SUB).map(s=>[s,es.filter(e=>e.q._t===s)]).filter(([,a])=>a.length);
   const line=[META.code,"오답노트",clean(name),stamp(),es.length,es.map(e=>wrongKey(e.q)+(e.c>1?"×"+e.c:"")).join(",")].join("|");
-  const allEs=wkNotes(name,100000),allLine=["원탑고3","오답노트",clean(name),"전체 기록 "+stamp().slice(0,10),allEs.length,allEs.map(e=>"영한:"+clean(e.q.word)+(e.c>1?"×"+e.c:"")).join(",")].join("|");
+  const WK=META.week||1,allEs=wkWeekNotes(name,WK),allLine=["원탑고3","오답노트",clean(name),WK+"주차 ("+wkRange(WK)+") · 보낸 날 "+stamp().slice(0,10),allEs.length,allEs.map(e=>"영한:"+clean(e.q.word)+(e.c>1?"×"+e.c:"")).join(",")].join("|");
   app.innerHTML=`<div style="display:grid;gap:12px">
    <header class="brand"><div class="stampmark">원탑</div><div><h1>📒 ${esc(name)}의 오답 노트</h1><p>${esc(META.short)} · 지금까지 틀린 문제 ${es.length}개 (재시험에서 틀린 것 포함)</p></div></header>
    ${es.length?`<button class="btn" id="prac">오답 노트 ${es.length}문제 다시 풀기</button><button class="btn ghost" id="nvoc">📗 학생용 단어장 PDF</button>`:""}
    ${groups.map(([s,a])=>`<div class="panel"><h2>${SUB[s].label} ${a.length}개</h2><ul class="list">${a.map(e=>wrongLi(e.q).replace("<li>",`<li><span class="cnt">${e.c}번 틀림 · 마지막 ${esc(e.last)}</span>`)).join("")}</ul></div>`).join("")||`<div class="panel"><p class="hint">아직 틀린 문제가 없어요. 시험을 풀면 틀린 문제가 여기에 계속 쌓여요.</p></div>`}
-   ${allEs.length?`<div class="panel"><p class="hint" style="margin:0">선생님께는 ‘시험지 링크’를 카톡으로 보내 주세요. 모든 주차·요일·복습에서 틀린 단어 <b>${allEs.length}개 전부</b>가 들어가요. 선생님이 열면 버전1·2 시험지와 답지가 바로 나와요.</p><button class="btn" id="ncp">🔗 선생님께 시험지 링크 보내기 (틀린 단어 전체 ${allEs.length}개)</button><input class="txt copyline" id="nline" readonly value="${esc(otExtUrl(allLine))}" aria-label="선생님께 보낼 시험지 링크"></div>`:""}
+   ${allEs.length?`<div class="panel"><p class="hint" style="margin:0">선생님께는 ‘시험지 링크’를 카톡으로 보내 주세요. <b>${WK}주차</b> 월~금(복습 포함)에서 틀린 단어 <b>${allEs.length}개 전부</b>가 들어가요. 선생님이 열면 버전1·2 시험지와 답지가 바로 나와요.</p><button class="btn" id="ncp">🔗 선생님께 ${WK}주차 시험지 링크 보내기 (${allEs.length}개)</button><input class="txt copyline" id="nline" readonly value="${esc(otExtUrl(allLine))}" aria-label="선생님께 보낼 시험지 링크"></div>`:""}
    <button class="btn ghost" id="nback">돌아가기</button></div>`;
   scrollTo(0,0);
   if($("#prac"))$("#prac").onclick=()=>{ac();startGame(name,"note",es.map(e=>e.q))};
@@ -634,7 +636,7 @@ function otTeacherSheet(meta,name,date,es){
   const base=es.filter(e=>["ek","ke","sac"].includes(e.q._t)).map(e=>({...e.q,_t:e.q._t==="gox"?"gram":e.q._t}));
   const v1=shuffle([...base]),v2=otShufDiff(v1);
   const ver=(n,qs)=>{
-    const page=`<article class="sheet fit1"><div class="shead"><b><span class="tver">버전 ${n}</span>원탑영어학원 · ${esc(meta.short)} 오답 단어 시험</b><span>${qs.length}문제</span></div><div class="sinfo"><span>이름: <b>${esc(name)}</b></span><span>오답 기록: ${esc(date)}</span><span>점수: ______ / ${qs.length}</span></div><p class="tins">영어 단어의 뜻을 우리말로 쓰시오.</p>
+    const page=`<article class="sheet fit1"><div class="shead"><b><span class="tver">버전 ${n}</span>원탑영어학원 · ${esc(meta.short)} 오답 단어 시험</b><span>${qs.length}문제</span></div><div class="sinfo"><span>이름: <b>${esc(name)}</b></span><span>오답 기록: ${esc(date)}</span><span>시험 날짜: ____월 ____일</span><span>점수: ______ / ${qs.length}</span></div><p class="tins">영어 단어의 뜻을 우리말로 쓰시오.</p>
       <ol class="twq">${qs.map((q,i)=>`<li><span class="twn">${i+1}.</span><span class="sen" lang="en">${esc(q.word)}</span><span class="twline"></span></li>`).join("")}</ol></article>`;
     const key=`<article class="sheet fit1"><div class="shead"><b><span class="tver">버전 ${n}</span>정답 · ${esc(meta.short)} 오답 단어 시험</b><span>${esc(name)}</span></div><ol class="tkeys">${qs.map((q,i)=>`<li><b>${i+1}.</b> <span class="sen" lang="en">${esc(q.word)}</span> <small>${esc(q.type||"")}</small> <b class="ka">${esc(q.meaning||q.ans||"")}</b></li>`).join("")}</ol></article>`;
     return [page,key]};
