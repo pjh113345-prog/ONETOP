@@ -313,14 +313,14 @@ function renderWeek(name){
   const line=["원탑고3","오답노트",clean(name),per,es.length,es.map(e=>"영한:"+clean(e.q.word)+(e.c>1?"×"+e.c:"")).join(",")].join("|");
   app.innerHTML=`<div style="display:grid;gap:12px">
    <header class="brand"><div class="stampmark">원탑</div><div><h1>📄 ${esc(name)}의 이번 주 오답</h1><p>${per} (최근 7일) · 틀린 단어 ${es.length}개 · 모든 요일·복습 포함</p></div></header>
-   ${es.length?`<div class="panel" style="display:grid;gap:8px"><b>학원에 오면</b><p class="hint" style="margin:0">학생은 ‘단어장 PDF’로 외우고, 선생님은 ‘시험지 PDF’(버전1·버전2 + 답지)로 시험을 봐요. PDF가 안 되면 ‘복사해서 선생님께 보내기’를 눌러 카톡으로 보내 주세요.</p><button class="btn" id="wvoc">📗 학생용 단어장 PDF (${es.length}개)</button><button class="btn" id="wpr">📝 선생님용 시험지 PDF (버전1·2 + 답지)</button><button class="btn ghost" id="wcp">복사해서 선생님께 보내기</button><input class="txt copyline" id="wline" readonly value="${esc(line)}" aria-label="선생님께 보낼 이번 주 오답"></div>
+   ${es.length?`<div class="panel" style="display:grid;gap:8px"><b>학원에 오면</b><p class="hint" style="margin:0">학생은 ‘단어장 PDF’로 외우고, 선생님은 ‘시험지 PDF’(버전1·버전2 + 답지)로 시험을 봐요. 선생님께는 ‘시험지 링크’를 카톡으로 보내 주세요. 선생님이 링크를 열면 버전1·2 시험지와 답지가 바로 나와요.</p><button class="btn" id="wcp">🔗 선생님께 시험지 링크 보내기</button><input class="txt copyline" id="wline" readonly value="${esc(otExtUrl(line))}" aria-label="선생님께 보낼 시험지 링크"><button class="btn ghost" id="wvoc">📗 학생용 단어장 PDF (${es.length}개)</button></div>
    <div class="panel"><h2>틀린 단어 ${es.length}개</h2><ul class="list">${es.map(e=>wrongLi(e.q).replace("<li>",`<li><span class="cnt">${e.c}번 틀림 · 마지막 ${esc(e.last)}</span>`)).join("")}</ul></div>`
    :`<div class="panel"><p class="hint">최근 7일 동안 틀린 단어가 없어요. (같은 폰, 같은 이름으로 푼 기록만 보여요.)</p></div>`}
    <button class="btn ghost" id="wback">돌아가기</button></div>`;
   scrollTo(0,0);
   if($("#wpr"))$("#wpr").onclick=()=>showSheets(otTeacherSheet({short:"고3 이번 주"},name,per,es),()=>renderWeek(name),"",line);
   if($("#wvoc"))$("#wvoc").onclick=()=>showSheets(otVocabSheet({short:"고3 이번 주"},name,per,es),()=>renderWeek(name),"",line);
-  if($("#wcp"))$("#wcp").onclick=async e=>{const b=e.currentTarget,inp=$("#wline");inp.select();let ok=false;try{await navigator.clipboard.writeText(line);ok=true}catch(err){try{ok=document.execCommand("copy")}catch(e2){}}b.textContent=ok?"복사됨 ✓ 카톡으로 보내 주세요":"아래 칸을 길게 눌러 복사하세요"};
+  if($("#wcp"))$("#wcp").onclick=e=>otShareLink(e.currentTarget,line,$("#wline"));
   if($("#wline"))$("#wline").onclick=()=>{const i=$("#wline");i.select();i.setSelectionRange(0,i.value.length)};
   $("#wback").onclick=renderStart;
 }
@@ -582,15 +582,15 @@ function renderNote(name){
   const line=[META.code,"오답노트",clean(name),stamp(),es.length,es.map(e=>wrongKey(e.q)+(e.c>1?"×"+e.c:"")).join(",")].join("|");
   app.innerHTML=`<div style="display:grid;gap:12px">
    <header class="brand"><div class="stampmark">원탑</div><div><h1>📒 ${esc(name)}의 오답 노트</h1><p>${esc(META.short)} · 지금까지 틀린 문제 ${es.length}개 (재시험에서 틀린 것 포함)</p></div></header>
-   ${es.length?`<button class="btn" id="prac">오답 노트 ${es.length}문제 다시 풀기</button><button class="btn ghost" id="nvoc">📗 학생용 단어장 PDF</button><button class="btn ghost" id="npr">📝 선생님용 시험지 PDF (버전1·2 + 답지)</button>`:""}
+   ${es.length?`<button class="btn" id="prac">오답 노트 ${es.length}문제 다시 풀기</button><button class="btn ghost" id="nvoc">📗 학생용 단어장 PDF</button>`:""}
    ${groups.map(([s,a])=>`<div class="panel"><h2>${SUB[s].label} ${a.length}개</h2><ul class="list">${a.map(e=>wrongLi(e.q).replace("<li>",`<li><span class="cnt">${e.c}번 틀림 · 마지막 ${esc(e.last)}</span>`)).join("")}</ul></div>`).join("")||`<div class="panel"><p class="hint">아직 틀린 문제가 없어요. 시험을 풀면 틀린 문제가 여기에 계속 쌓여요.</p></div>`}
-   ${es.length?`<div class="panel"><button class="btn" id="ncp">오답 노트 복사해서 선생님께 보내기</button><input class="txt copyline" id="nline" readonly value="${esc(line)}" aria-label="선생님께 보낼 오답 노트"></div>`:""}
+   ${es.length?`<div class="panel"><p class="hint" style="margin:0">선생님께는 ‘시험지 링크’를 카톡으로 보내 주세요. 선생님이 열면 버전1·2 시험지와 답지가 바로 나와요.</p><button class="btn" id="ncp">🔗 선생님께 시험지 링크 보내기</button><input class="txt copyline" id="nline" readonly value="${esc(otExtUrl(line))}" aria-label="선생님께 보낼 시험지 링크"></div>`:""}
    <button class="btn ghost" id="nback">돌아가기</button></div>`;
   scrollTo(0,0);
   if($("#prac"))$("#prac").onclick=()=>{ac();startGame(name,"note",es.map(e=>e.q))};
   if($("#npr"))$("#npr").onclick=()=>showSheets(otTeacherSheet(META,name,stamp(),es),()=>renderNote(name),"",line);
   if($("#nvoc"))$("#nvoc").onclick=()=>showSheets(otVocabSheet(META,name,stamp(),es),()=>renderNote(name),"",line);
-  if($("#ncp"))$("#ncp").onclick=async e=>{const b=e.currentTarget,inp=$("#nline");inp.select();let ok=false;try{await navigator.clipboard.writeText(line);ok=true}catch(err){try{ok=document.execCommand("copy")}catch(e2){}}b.textContent=ok?"복사됨 ✓":"아래 칸을 길게 눌러 복사하세요"};
+  if($("#ncp"))$("#ncp").onclick=e=>otShareLink(e.currentTarget,line,$("#nline"));
   $("#nback").onclick=renderStart;
 }
 
@@ -633,6 +633,14 @@ function otTeacherSheet(meta,name,date,es){
   return (p1+p2+k1+k2).replace('<article class="sheet fit1">',`<article class="sheet fit1" data-fn="원탑_오답시험지_버전1·2_${esc(String(name).replace(/[\\/:*?"<>|\s]+/g,""))}">`);
 }
 function q0head(qs){return qs.some(q=>q._t==="ke")&&!qs.some(q=>q._t!=="ke")?"뜻에 알맞은 영어를 고르시오.":"영어의 뜻으로 알맞은 것을 고르시오."}
+
+/* 12/03: 선생님께 시험지 링크 보내기 (공유 창 → 안 되면 복사) */
+async function otShareLink(btn,line,inp){
+  const u=otExtUrl(line);
+  if(inp)inp.value=u;
+  if(navigator.share&&/Android|iPhone|iPad|iPod/i.test(OT_UA)&&!OT_INFRAME){try{await navigator.share({title:"원탑 오답 시험지",text:"선생님, 제 오답 시험지 링크예요.",url:u});btn.textContent="보냈어요 ✓ (안 보내졌으면 한 번 더 눌러 복사)";btn.onclick=async()=>{const ok=await otCopy(u);btn.textContent=ok?"링크 복사됨 ✓ 카톡에 붙여 넣어 보내 주세요":"아래 칸의 링크를 길게 눌러 복사하세요"};return}catch(e){if(e&&e.name==="AbortError")return}}
+  const ok=await otCopy(u);btn.textContent=ok?"링크 복사됨 ✓ 카톡에 붙여 넣어 선생님께 보내 주세요":"아래 칸의 링크를 길게 눌러 복사하세요";
+}
 /* ===== 폰에서도 PDF 파일로 저장 (2026-11-26) ===== */
 const OT_GH="https://pjh113345-prog.github.io/ONETOP/g3.html";
 const OT_UA=navigator.userAgent||"";
@@ -750,6 +758,7 @@ function findKey1(D,k){
   return null;
 }
 function parseNoteLines(txt){
+  txt=String(txt).replace(/https?:\/\/\S*?#sheet=(\S+)/g,(m,x)=>{try{return "\n"+decodeURIComponent(x).replace(/^V!/,"")+"\n"}catch(e){return m}});
   const out=[],bad=[];
   for(const ln of txt.split(/\n+/)){
     const p=ln.split("|").map(s=>s.trim()),i=p.indexOf("오답노트");if(i<1)continue;
