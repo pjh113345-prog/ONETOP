@@ -193,6 +193,13 @@ textarea.txt{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1.5
 .pdfbox{position:fixed;left:-12000px;top:0;width:720px;background:#fff;z-index:-1}
 .pdfbox .sheet{box-shadow:none;border-radius:0;padding:0;width:720px}
 .pdfbox .sopts{grid-template-columns:1fr 1fr!important}
+
+/* 12/03 화면에서도 A4 시험지 모양 */
+@media screen{
+  .sheets{display:block;overflow:hidden}
+  .sheets .sheet{width:720px;min-height:1018px;padding:44px 46px;margin:0 auto 18px;border-radius:2px;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:14px}
+  .pdfbox .sheet{min-height:0}
+}
 .pdfst{margin:0;font-size:14px;line-height:1.5}
 .pdfst.err{color:#b3261e}
 .kakaowarn{background:#fff3cd;border:2px solid #ef7d16;border-radius:10px;padding:10px 12px;display:grid;gap:8px;font-size:14px;line-height:1.5}
@@ -214,6 +221,7 @@ textarea.txt{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1.5
 .keys li{break-inside:avoid;padding:2px 0}
 @media (max-width:440px){.sopts{grid-template-columns:1fr}}
 @media print{
+  .sheets{zoom:1!important}
   @page{size:A4;margin:12mm}
   html,body{background:#fff!important}
   .noprint,#fx,#flash{display:none!important}
@@ -307,13 +315,13 @@ const timeTxt = t=>[...new Set(t.parts.map(([s])=>SUB[s].time))].map(x=>x+"초")
 function wkNotes(name,days){const from=dayStr(-(days-1)),m={};for(const k in ALL){let n={};try{n=JSON.parse(localStorage.getItem("wt6-note-"+ALL[k].meta.key+"-"+clean(name))||"{}")||{}}catch(e){}
   for(const key in n){const e=n[key];if(!e||!e.q||e.q._t!=="ek"||!e.last||String(e.last).slice(0,10)<from)continue;const w=e.q.word;if(m[w]){m[w].c+=e.c||1;if(e.last>m[w].last)m[w].last=e.last}else m[w]={q:e.q,c:e.c||1,last:e.last}}}
   return Object.values(m).sort((a,b)=>b.c-a.c||(b.last>a.last?1:-1))}
-function g3All(){const ek=[];for(const k in ALL)ek.push(...ALL[k].data.ek);return {meta:{short:"고3 이번 주",code:"원탑고3"},data:{ek,ke:[],sac1:[],sac2:[],vocab:[],gram:[],order:[]}}}
+function g3All(){const ek=[];for(const k in ALL)ek.push(...ALL[k].data.ek);return {meta:{short:"고3",code:"원탑고3"},data:{ek,ke:[],sac1:[],sac2:[],vocab:[],gram:[],order:[]}}}
 function renderWeek(name){
   const es=wkNotes(name,7),per=`${mdStr(dayStr(-6))}~${mdStr(dayStr(0))}`;
   const line=["원탑고3","오답노트",clean(name),per,es.length,es.map(e=>"영한:"+clean(e.q.word)+(e.c>1?"×"+e.c:"")).join(",")].join("|");
   app.innerHTML=`<div style="display:grid;gap:12px">
    <header class="brand"><div class="stampmark">원탑</div><div><h1>📄 ${esc(name)}의 이번 주 오답</h1><p>${per} (최근 7일) · 틀린 단어 ${es.length}개 · 모든 요일·복습 포함</p></div></header>
-   ${es.length?`<div class="panel" style="display:grid;gap:8px"><b>학원에 오면</b><p class="hint" style="margin:0">학생은 ‘단어장 PDF’로 외우고, 선생님은 ‘시험지 PDF’(버전1·버전2 + 답지)로 시험을 봐요. 선생님께는 ‘시험지 링크’를 카톡으로 보내 주세요. 선생님이 링크를 열면 버전1·2 시험지와 답지가 바로 나와요.</p><button class="btn" id="wcp">🔗 선생님께 시험지 링크 보내기</button><input class="txt copyline" id="wline" readonly value="${esc(otExtUrl(line))}" aria-label="선생님께 보낼 시험지 링크"><button class="btn ghost" id="wvoc">📗 학생용 단어장 PDF (${es.length}개)</button></div>
+   ${es.length?`<div class="panel" style="display:grid;gap:8px"><b>학원에 오면</b><p class="hint" style="margin:0">학생은 ‘단어장 PDF’로 외우고, 선생님은 ‘시험지 PDF’(버전1·버전2 + 답지)로 시험을 봐요. 선생님께는 ‘시험지 링크’를 카톡으로 보내 주세요. 선생님이 링크를 열면 버전1·2 시험지와 답지가 바로 나와요.</p><button class="btn" id="wcp">🔗 선생님께 시험지 링크 보내기 (${es.length}개)</button><input class="txt copyline" id="wline" readonly value="${esc(otExtUrl(line))}" aria-label="선생님께 보낼 시험지 링크"><button class="btn ghost" id="wvoc">📗 학생용 단어장 PDF (${es.length}개)</button></div>
    <div class="panel"><h2>틀린 단어 ${es.length}개</h2><ul class="list">${es.map(e=>wrongLi(e.q).replace("<li>",`<li><span class="cnt">${e.c}번 틀림 · 마지막 ${esc(e.last)}</span>`)).join("")}</ul></div>`
    :`<div class="panel"><p class="hint">최근 7일 동안 틀린 단어가 없어요. (같은 폰, 같은 이름으로 푼 기록만 보여요.)</p></div>`}
    <button class="btn ghost" id="wback">돌아가기</button></div>`;
@@ -580,17 +588,18 @@ function renderNote(name){
   const n=noteLoad(name),es=Object.values(n).sort((a,b)=>b.c-a.c||(b.last>a.last?1:-1));
   const groups=Object.keys(SUB).map(s=>[s,es.filter(e=>e.q._t===s)]).filter(([,a])=>a.length);
   const line=[META.code,"오답노트",clean(name),stamp(),es.length,es.map(e=>wrongKey(e.q)+(e.c>1?"×"+e.c:"")).join(",")].join("|");
+  const allEs=wkNotes(name,100000),allLine=["원탑고3","오답노트",clean(name),"전체 기록 "+stamp().slice(0,10),allEs.length,allEs.map(e=>"영한:"+clean(e.q.word)+(e.c>1?"×"+e.c:"")).join(",")].join("|");
   app.innerHTML=`<div style="display:grid;gap:12px">
    <header class="brand"><div class="stampmark">원탑</div><div><h1>📒 ${esc(name)}의 오답 노트</h1><p>${esc(META.short)} · 지금까지 틀린 문제 ${es.length}개 (재시험에서 틀린 것 포함)</p></div></header>
    ${es.length?`<button class="btn" id="prac">오답 노트 ${es.length}문제 다시 풀기</button><button class="btn ghost" id="nvoc">📗 학생용 단어장 PDF</button>`:""}
    ${groups.map(([s,a])=>`<div class="panel"><h2>${SUB[s].label} ${a.length}개</h2><ul class="list">${a.map(e=>wrongLi(e.q).replace("<li>",`<li><span class="cnt">${e.c}번 틀림 · 마지막 ${esc(e.last)}</span>`)).join("")}</ul></div>`).join("")||`<div class="panel"><p class="hint">아직 틀린 문제가 없어요. 시험을 풀면 틀린 문제가 여기에 계속 쌓여요.</p></div>`}
-   ${es.length?`<div class="panel"><p class="hint" style="margin:0">선생님께는 ‘시험지 링크’를 카톡으로 보내 주세요. 선생님이 열면 버전1·2 시험지와 답지가 바로 나와요.</p><button class="btn" id="ncp">🔗 선생님께 시험지 링크 보내기</button><input class="txt copyline" id="nline" readonly value="${esc(otExtUrl(line))}" aria-label="선생님께 보낼 시험지 링크"></div>`:""}
+   ${allEs.length?`<div class="panel"><p class="hint" style="margin:0">선생님께는 ‘시험지 링크’를 카톡으로 보내 주세요. 모든 주차·요일·복습에서 틀린 단어 <b>${allEs.length}개 전부</b>가 들어가요. 선생님이 열면 버전1·2 시험지와 답지가 바로 나와요.</p><button class="btn" id="ncp">🔗 선생님께 시험지 링크 보내기 (틀린 단어 전체 ${allEs.length}개)</button><input class="txt copyline" id="nline" readonly value="${esc(otExtUrl(allLine))}" aria-label="선생님께 보낼 시험지 링크"></div>`:""}
    <button class="btn ghost" id="nback">돌아가기</button></div>`;
   scrollTo(0,0);
   if($("#prac"))$("#prac").onclick=()=>{ac();startGame(name,"note",es.map(e=>e.q))};
   if($("#npr"))$("#npr").onclick=()=>showSheets(otTeacherSheet(META,name,stamp(),es),()=>renderNote(name),"",line);
   if($("#nvoc"))$("#nvoc").onclick=()=>showSheets(otVocabSheet(META,name,stamp(),es),()=>renderNote(name),"",line);
-  if($("#ncp"))$("#ncp").onclick=e=>otShareLink(e.currentTarget,line,$("#nline"));
+  if($("#ncp"))$("#ncp").onclick=e=>otShareLink(e.currentTarget,allLine,$("#nline"));
   $("#nback").onclick=renderStart;
 }
 
@@ -690,7 +699,7 @@ async function otMakePdf(sheets,onStep){
   }finally{box.remove()}
   return pdf.output("blob");
 }
-function otExtUrl(line){return OT_GH+(line?"#sheet="+encodeURIComponent(line):"")}
+function otExtUrl(line){if(line&&/^(V!)?원탑고3\|/.test(line))line=line.replace(/([|,])영한:/g,"$1");return OT_GH+(line?"#sheet="+encodeURIComponent(line):"")}
 function otOpenOutside(line){
   const u=otExtUrl(line);
   if(OT_KAKAO){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(u);return}
@@ -699,12 +708,15 @@ function otOpenOutside(line){
   location.href=u;
 }
 async function otCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const i=document.createElement("textarea");i.value=t;document.body.appendChild(i);i.select();const ok=document.execCommand("copy");i.remove();return ok}catch(e2){return false}}}
+
+function otFitSheets(){const w=document.querySelector(".sheets");if(!w)return;const z=Math.min(1,(w.parentElement.clientWidth||innerWidth)/740);w.style.zoom=z}
+addEventListener("resize",otFitSheets);
 function showSheets(html,back,warn,line){
   const fname=(()=>{const f=html.match(/data-fn="([^"]*)"/);if(f)return f[1].replace(/&amp;/g,"&")+"_"+stamp().slice(0,10)+".pdf";const m=html.match(/이름: <b>([^<]*)<\/b>/);return "원탑_오답시험지_"+((m&&m[1])||"").replace(/[\\/:*?"<>|\s]+/g,"")+"_"+stamp().slice(0,10)+".pdf"})();
   const ext=!!line;
   const kakao=OT_INAPP?`<div class="kakaowarn"><b>⚠ 카톡(앱 안) 화면에서는 파일 저장이 안 될 수 있어요.</b><span>아래 버튼을 누르면 크롬·사파리로 이 시험지가 그대로 열려요. 거기서 ‘PDF 파일로 저장’을 누르세요.</span>${ext?`<button class="btn" id="sext">🌐 크롬·사파리로 열기</button>`:""}<span class="hint" style="margin:0">안 열리면: 오른쪽 위(또는 아래) ⋮ 메뉴 → ‘다른 브라우저로 열기’</span></div>`:"";
   app.innerHTML=`<div class="noprint sbar">${kakao}<button class="btn" id="spdf">📥 PDF 파일로 저장 (폰·컴퓨터)</button><div id="sdone" style="display:none;gap:8px"></div><p class="pdfst hint" id="sst" role="status"></p><button class="btn ghost" id="sprint">🖨 인쇄하기 (컴퓨터·프린터)</button><p class="hint" id="shint">${/class="vtab"/.test(html)?"학생용 단어장이에요 (왼쪽 영어, 오른쪽 뜻).":/class="tver"/.test(html)?"선생님용: 1쪽 버전1, 2쪽 버전2, 3쪽 버전1 답지, 4쪽 버전2 답지예요.":"시험지 다음 쪽에 정답이 있어요."}</p>${warn||""}<button class="btn ghost" id="sback">돌아가기</button></div><div class="sheets">${html}</div>`;
-  scrollTo(0,0);
+  otFitSheets();scrollTo(0,0);
   $("#sback").onclick=()=>{try{if(location.hash.indexOf("#sheet=")===0)history.replaceState(null,"",location.pathname+location.search)}catch(e){}back()};
   if(line&&/class="vtab"/.test(html)&&line.indexOf("V!")!==0)line="V!"+line;
   if($("#sext"))$("#sext").onclick=()=>otOpenOutside(line);
@@ -764,7 +776,7 @@ function parseNoteLines(txt){
     const p=ln.split("|").map(s=>s.trim()),i=p.indexOf("오답노트");if(i<1)continue;
     const L=p[i-1]==="원탑고3"?g3All():lessons().find(x=>x.meta.code===p[i-1]);if(!L){bad.push(`${p[i+1]||"?"}: 이 링크에 없는 과의 줄이에요 (${p[i-1]})`);continue}
     const es=[];let miss=0;
-    for(const raw of (p[i+4]||"").split(",")){const s=raw.trim();if(!s)continue;const mm=s.match(/^(.*?)(?:×(\d+))?$/),q=findKey(L.data,mm[1].trim(),(L.meta.penMix||[]).map(k=>ALL[k].data));if(q)es.push({q,c:+(mm[2]||1)});else miss++}
+    for(const raw of (p[i+4]||"").split(",")){const s=raw.trim();if(!s)continue;const mm=s.match(/^(.*?)(?:×(\d+))?$/);let kk=mm[1].trim();if(p[i-1]==="원탑고3"&&kk.indexOf(":")<0)kk="영한:"+kk;const q=findKey(L.data,kk,(L.meta.penMix||[]).map(k=>ALL[k].data));if(q)es.push({q,c:+(mm[2]||1)});else miss++}
     if(miss)bad.push(`${p[i+1]}: 찾지 못한 문제 ${miss}개는 빠졌어요`);
     if(es.length)out.push({meta:L.meta,name:p[i+1]||"",date:p[i+2]||"",es});else bad.push(`${p[i+1]||"?"}: 틀린 문제가 없어요`);
   }
