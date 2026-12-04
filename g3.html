@@ -50,7 +50,7 @@ input.txt{width:100%;font:inherit;font-size:17px;padding:11px 12px;border:1.5px 
 .revbox{display:grid;gap:6px;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--surface)}.revbox p{margin:0}
 .books{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .books.wks{grid-template-columns:repeat(4,1fr)}
-.books.pens{grid-template-columns:1fr}.penb{display:grid;gap:2px;border-style:dashed;border-color:var(--bad);color:var(--bad)}.penb small{font-size:12px;font-weight:600;opacity:.85}.book.penb[aria-checked="true"]{background:var(--bad);border-color:var(--bad);color:var(--on-color)}.wkb{display:grid;gap:1px;line-height:1.2}.wkb small{font-size:11px;font-weight:600;opacity:.8}
+.ptitle{display:block;font-weight:800;font-size:15px;color:var(--accent);margin-bottom:-4px}.ptitle.pbad{color:var(--bad);margin-bottom:6px}.part{border-top:1.5px dashed var(--line);padding-top:12px}.books.pens{grid-template-columns:1fr}.penb{display:grid;gap:2px;border-style:dashed;border-color:var(--bad);color:var(--bad)}.penb small{font-size:12px;font-weight:600;opacity:.85}.book.penb[aria-checked="true"]{background:var(--bad);border-color:var(--bad);color:var(--on-color)}.wkb{display:grid;gap:1px;line-height:1.2}.wkb small{font-size:11px;font-weight:600;opacity:.8}
 .book{padding:12px 6px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
 .book[aria-checked="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .resume{border:2px solid var(--accent);display:grid;gap:6px}.resume.pen{border-color:var(--bad)}.resume p{margin:0}.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rbtns .btn:only-child{grid-column:span 2}
@@ -247,7 +247,7 @@ const G3_WEEKS=[...new Set(Object.values(ALL).map(x=>x.meta.week))].sort((a,b)=>
 function g3Today(){const t=new Date();t.setHours(12,0,0,0);let day=t.getDay(),diff=Math.floor((t-G3_START)/864e5);if(day===0||day===6){diff+=day===6?2:1;day=1}let w=Math.floor(diff/7)+1;w=Math.max(G3_WEEKS[0],Math.min(G3_WEEKS[G3_WEEKS.length-1],w));return g3Key(w,day)}
 function g3Week(){const k=g3Today();return k[0]==="d"?1:+k.slice(1,k.indexOf("d"))}
 /* 12/03 준호: 🚨 패널티(숙제 안 함·지각) = 모든 주차 단어·숙어 전체에서 랜덤. 틀린 단어는 오답 노트·선생님 시험지 링크에 쌓임 */
-ALL.pen={meta:{title:"고3 🚨 패널티 시험",short:"🚨 패널티",sub:`숙제를 안 했거나 지각했을 때 · ${G3_WEEKS[0]}~${G3_WEEKS[G3_WEEKS.length-1]}주차 단어·숙어 전체에서 랜덤`,code:"원탑고3-패널티",key:"wt6-pen-g3",lessonName:Object.assign({},...Object.values(ALL).map(x=>x.meta.lessonName||{})),tests:"pen"},data:{ek:Object.keys(ALL).flatMap(k=>ALL[k].data.ek),ke:[],sac1:[],sac2:[],vocab:[],gram:[],order:[]}};
+ALL.pen={meta:{title:"고3 ⚠️ 경고파트",short:"⚠️ 경고파트",sub:`지각 · 단어시험 미테스트 · 수업경고 · ${G3_WEEKS[0]}~${G3_WEEKS[G3_WEEKS.length-1]}주차 단어·숙어 전체에서 랜덤`,code:"원탑고3-패널티",key:"wt6-pen-g3",lessonName:Object.assign({},...Object.values(ALL).map(x=>x.meta.lessonName||{})),tests:"pen"},data:{ek:Object.keys(ALL).flatMap(k=>ALL[k].data.ek),ke:[],sac1:[],sac2:[],vocab:[],gram:[],order:[]}};
 let BOOK = (LS0("wt6-save-wt6-pen-g3")?"pen":null) || Object.keys(ALL).find(k=>LS0("wt6-save-"+ALL[k].meta.key)) || g3Today(); if(!ALL[BOOK])BOOK="d1";
 let META = ALL[BOOK].meta;
 let DATA = ALL[BOOK].data;
@@ -293,9 +293,10 @@ const TESTS_G3D = [
   {id:"rev",name:"오늘의 복습",hidden:true,pass:0,parts:[["ek",0]],how:"전에 틀린 단어를 1·3·7·14·30일 뒤에 다시 봐요."},
   TESTS_STD[TESTS_STD.length-1]
 ];
-const PEN_HOW=(c,n)=>`숙제를 안 했거나 지각했을 때 ${c}예요. 지금까지 배운 모든 주차의 단어·숙어에서 ${n}문제가 랜덤으로 나와요. 영어를 보고 알맞은 한국어 뜻을 골라요(문제당 7초). 모두 맞혀야 통과예요. 틀린 것은 다 맞힐 때까지 다시 풀어야 하고, 끝내기 전에는 다른 시험을 못 해요. 틀린 단어는 오답 노트와 선생님 시험지에 쌓여요.`;
+const PEN_HOW=(c,n)=>`${c} 보는 시험이에요. 지금까지 배운 모든 주차의 단어·숙어에서 ${n}문제가 랜덤으로 나와요. 영어를 보고 알맞은 한국어 뜻을 골라요(문제당 7초). 모두 맞혀야 통과예요. 틀린 것은 다 맞힐 때까지 다시 풀어야 하고, 끝내기 전에는 다른 시험을 못 해요. 틀린 단어는 오답 노트와 선생님 시험지에 쌓여요.`;
+/* 12/04 준호: [경고파트] = 지각 150 · 단어시험 미테스트 200 · 수업경고 1~5차 50~250 */
 const TESTS_PENG3 = [
-  ...[150,200,250,300,350,400].map((n,i)=>({id:"pen"+(i+1),name:`패널티 ${i+1}차`,pass:0,pen:true,sum:`단어·숙어 ${n} (영어 보고 뜻 고르기)`,parts:[["ek",n]],how:PEN_HOW((i+1)+"차",n)})),
+  ...[["pl","지각",150,"지각했을 때"],["pm","단어시험 미테스트",200,"단어 시험을 안 봤을 때"],...[1,2,3,4,5].map(i=>["pw"+i,`수업경고 ${i}차`,i*50,`수업 경고 ${i}차를 받았을 때`])].map(([id,name,n,c])=>({id,name,pass:0,pen:true,sum:`단어·숙어 ${n} (영어 보고 뜻 고르기)`,parts:[["ek",n]],how:PEN_HOW(c,n)})),
   TESTS_STD[TESTS_STD.length-1]
 ];
 const testsFor = m=>m.tests==="g3d"?TESTS_G3D:m.tests==="voc1"?TESTS_VOC1:m.tests==="voc2"?TESTS_VOC2:m.tests==="voc"?TESTS_VOC:m.tests==="pen"?(m.key==="wt6-pen-g3"?TESTS_PENG3:TESTS_PEN):TESTS_STD;
@@ -335,7 +336,7 @@ function renderWeek(name){
   const es=wkNotes(name,7),per=`${mdStr(dayStr(-6))}~${mdStr(dayStr(0))}`;
   const line=["원탑고3","오답노트",clean(name),per,es.length,es.map(e=>"영한:"+clean(e.q.word)+(e.c>1?"×"+e.c:"")).join(",")].join("|");
   app.innerHTML=`<div style="display:grid;gap:12px">
-   <header class="brand"><div class="stampmark">원탑</div><div><h1>📄 ${esc(name)}의 이번 주 오답</h1><p>${per} (최근 7일) · 틀린 단어 ${es.length}개 · 모든 요일·복습·패널티 포함</p></div></header>
+   <header class="brand"><div class="stampmark">원탑</div><div><h1>📄 ${esc(name)}의 이번 주 오답</h1><p>${per} (최근 7일) · 틀린 단어 ${es.length}개 · 모든 요일·복습·경고 시험 포함</p></div></header>
    ${es.length?`<div class="panel" style="display:grid;gap:8px"><b>학원에 오면</b><p class="hint" style="margin:0">학생은 ‘단어장 PDF’로 외우고, 선생님은 ‘시험지 PDF’(버전1·버전2 + 답지)로 시험을 봐요. 선생님께는 ‘시험지 링크’를 카톡으로 보내 주세요. 선생님이 링크를 열면 버전1·2 시험지와 답지가 바로 나와요.</p><button class="btn" id="wcp">🔗 선생님께 시험지 링크 보내기 (${es.length}개)</button><input class="txt copyline" id="wline" readonly value="${esc(otExtUrl(line))}" aria-label="선생님께 보낼 시험지 링크"><button class="btn ghost" id="wvoc">📗 학생용 단어장 PDF (${es.length}개)</button></div>
    <div class="panel"><h2>틀린 단어 ${es.length}개</h2><ul class="list">${es.map(e=>wrongLi(e.q).replace("<li>",`<li><span class="cnt">${e.c}번 틀림 · 마지막 ${esc(e.last)}</span>`)).join("")}</ul></div>`
    :`<div class="panel"><p class="hint">최근 7일 동안 틀린 단어가 없어요. (같은 폰, 같은 이름으로 푼 기록만 보여요.)</p></div>`}
@@ -410,11 +411,12 @@ function renderStart(){
   const t=T(pick),n=total(t),sv=loadG();
   app.innerHTML=`
   <header class="brand"><div class="stampmark">원탑</div><div><h1>${esc(META.title)}</h1><p>${esc(META.sub)}</p></div></header>
-  ${sv?`<div class="panel resume${T(sv.id).pen?" pen":""}"><b>이어서 풀던 시험이 있어요</b><p>${esc(sv.name)} · ${esc(T(sv.id).name)}${sv.pending?` · 틀린 ${sv.pending.length}문제 재시험이 남았어요`:`${sv.retry?" 오답재시험":""} · ${sv.qs.length}문제 중 ${sv.i+1}번째`}</p>${T(sv.id).pen?`<p class="hint">패널티 시험은 통과할 때까지 이어서 풀어야 해요.</p>`:""}<div class="rbtns"><button type="button" class="btn" id="cont">이어하기</button>${T(sv.id).pen?"":`<button type="button" class="btn ghost" id="drop">처음부터 새로</button>`}</div></div>`:""}
+  ${sv?`<div class="panel resume${T(sv.id).pen?" pen":""}"><b>이어서 풀던 시험이 있어요</b><p>${esc(sv.name)} · ${esc(T(sv.id).name)}${sv.pending?` · 틀린 ${sv.pending.length}문제 재시험이 남았어요`:`${sv.retry?" 오답재시험":""} · ${sv.qs.length}문제 중 ${sv.i+1}번째`}</p>${T(sv.id).pen?`<p class="hint">경고 시험은 통과할 때까지 이어서 풀어야 해요.</p>`:""}<div class="rbtns"><button type="button" class="btn" id="cont">이어하기</button>${T(sv.id).pen?"":`<button type="button" class="btn ghost" id="drop">처음부터 새로</button>`}</div></div>`:""}
   <form class="panel" id="f">
+    <span class="ptitle">[단어시험]</span>
     <div><span class="lbl" id="wl">주차 고르기</span><div class="books wks" role="radiogroup" aria-labelledby="wl">${G3_WEEKS.map(w=>`<button type="button" class="book wkb" role="radio" data-w="${w}" aria-checked="${w===META.week}">${w}주차${g3Today().startsWith(w===1?"d":"w"+w)?"<small>이번 주</small>":""}</button>`).join("")}</div></div>
     <div><span class="lbl" id="bl">요일 고르기</span><div class="books" role="radiogroup" aria-labelledby="bl">${Object.keys(ALL).filter(k=>k!=="pen"&&ALL[k].meta.week===(META.week||g3Week())).map(k=>`<button type="button" class="book" role="radio" data-b="${k}" aria-checked="${k===BOOK}">${esc(ALL[k].meta.short)}</button>`).join("")}</div></div>
-    <div><span class="lbl" id="pl">숙제를 안 했거나 지각했을 때</span><div class="books pens" role="radiogroup" aria-labelledby="pl"><button type="button" class="book penb" role="radio" data-b="pen" aria-checked="${BOOK==="pen"}">🚨 패널티 시험<small>1차 150 · 2차 200 · 3차 250 · 4차 300 · 5차 350 · 6차 400</small></button></div></div>
+    <div class="part"><span class="ptitle pbad">[경고파트]</span><div class="books pens" role="radiogroup" aria-label="경고파트"><button type="button" class="book penb" role="radio" data-b="pen" aria-checked="${BOOK==="pen"}">⚠️ 경고 시험 고르기<small>지각 150 · 단어시험 미테스트 200 · 수업경고 1차 50 ~ 5차 250</small></button></div></div>
     <div><label class="lbl" for="nm">이름</label><input class="txt" id="nm" autocomplete="name" maxlength="20" placeholder="이름을 입력하세요" value="${esc(name)}"></div>
     <div class="revbox" id="revbox">${revBox(name)}</div>
     <div><span class="lbl" id="tl">시험 고르기</span>
@@ -438,7 +440,7 @@ function renderStart(){
   const penBook=typeof ALL!=="undefined"?Object.keys(ALL).find(k=>ALL[k].meta.tests==="pen"&&k!==BOOK&&LS.get("wt6-save-"+ALL[k].meta.key)):null;
   const lockPen=(sv&&T(sv.id).pen)||!!penBook;
   if(penBook)$("#f").insertAdjacentHTML("afterbegin",`<p class="hint" style="color:var(--bad)"><b>${esc(ALL[penBook].meta.short)}에 끝내지 못한 시험이 있어요. 먼저 이어서 끝내세요.</b></p>`);
-  if(lockPen){go.disabled=true;go.textContent="패널티 시험부터 이어서 끝내세요"}
+  if(lockPen){go.disabled=true;go.textContent="경고 시험부터 이어서 끝내세요"}
   nm.oninput=()=>{go.disabled=lockPen||!nm.value.trim();$("#revbox").innerHTML=revBox(nm.value);revBind()};
   revBind();
   $("#wkn").onclick=()=>{const v=nm.value.trim();if(!v){nm.focus();nm.placeholder="이름을 먼저 입력하세요";return}LS.set("wt-name",v);renderWeek(v)};
@@ -609,7 +611,7 @@ function renderNote(name){
    <header class="brand"><div class="stampmark">원탑</div><div><h1>📒 ${esc(name)}의 오답 노트</h1><p>${esc(META.short)} · 지금까지 틀린 문제 ${es.length}개 (재시험에서 틀린 것 포함)</p></div></header>
    ${es.length?`<button class="btn" id="prac">오답 노트 ${es.length}문제 다시 풀기</button><button class="btn ghost" id="nvoc">📗 학생용 단어장 PDF</button>`:""}
    ${groups.map(([s,a])=>`<div class="panel"><h2>${SUB[s].label} ${a.length}개</h2><ul class="list">${a.map(e=>wrongLi(e.q).replace("<li>",`<li><span class="cnt">${e.c}번 틀림 · 마지막 ${esc(e.last)}</span>`)).join("")}</ul></div>`).join("")||`<div class="panel"><p class="hint">아직 틀린 문제가 없어요. 시험을 풀면 틀린 문제가 여기에 계속 쌓여요.</p></div>`}
-   ${allEs.length?`<div class="panel"><p class="hint" style="margin:0">선생님께는 ‘시험지 링크’를 카톡으로 보내 주세요. <b>${WK}주차</b> 월~금(복습·패널티 포함)에서 틀린 단어 <b>${allEs.length}개 전부</b>가 들어가요. 선생님이 열면 버전1·2 시험지와 답지가 바로 나와요.</p><button class="btn" id="ncp">🔗 선생님께 ${WK}주차 시험지 링크 보내기 (${allEs.length}개)</button><input class="txt copyline" id="nline" readonly value="${esc(otExtUrl(allLine))}" aria-label="선생님께 보낼 시험지 링크"></div>`:""}
+   ${allEs.length?`<div class="panel"><p class="hint" style="margin:0">선생님께는 ‘시험지 링크’를 카톡으로 보내 주세요. <b>${WK}주차</b> 월~금(복습·경고 시험 포함)에서 틀린 단어 <b>${allEs.length}개 전부</b>가 들어가요. 선생님이 열면 버전1·2 시험지와 답지가 바로 나와요.</p><button class="btn" id="ncp">🔗 선생님께 ${WK}주차 시험지 링크 보내기 (${allEs.length}개)</button><input class="txt copyline" id="nline" readonly value="${esc(otExtUrl(allLine))}" aria-label="선생님께 보낼 시험지 링크"></div>`:""}
    <button class="btn ghost" id="nback">돌아가기</button></div>`;
   scrollTo(0,0);
   if($("#prac"))$("#prac").onclick=()=>{ac();startGame(name,"note",es.map(e=>e.q))};
