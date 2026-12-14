@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261214d";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261214e";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* 12/14 첫 화면 */
 .hero h1{font-family:var(--f-display);font-weight:400;font-size:30px;letter-spacing:.5px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -274,8 +274,9 @@ textarea.txt{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1.5
 @media print{.tpage{break-after:page;break-inside:avoid}.tpage .twq li{padding:6px 0 5px}}
 
 .nmrow{display:flex;gap:8px;align-items:stretch}.nmrow .txt{flex:1;min-width:0}
-.nmlock{background:#eef3ff!important;font-weight:800;border-color:#b9c8f5!important;color:#1d3ab8}
+.nmlock{background:#eef3ff!important;font-weight:800;border-color:#b9c8f5!important;color:#1d3ab8;display:flex;align-items:center}
 .nmch{width:auto!important;padding:0 14px!important;font-size:13px!important;white-space:nowrap;margin:0!important}
+#nm{font-size:16px}
 </style>
 
 <div id="flash"></div>
@@ -509,7 +510,7 @@ function renderStart(){
   <header class="brand hero"><div class="stampmark">원탑</div><div><h1>고3 단어 시험</h1><p>매일 80개 · 틀린 단어는 잊을 때쯤 다시 나와요</p></div></header>
   ${sv?`<div class="panel resume${T(sv.id).pen?" pen":""}"><b>이어서 풀던 시험이 있어요</b><p>${esc(sv.name)} · ${esc(T(sv.id).name)}${sv.pending?` · 틀린 ${sv.pending.length}문제 재시험이 남았어요`:`${sv.retry?" 오답재시험":""} · ${sv.qs.length}문제 중 ${sv.i+1}번째`}</p>${T(sv.id).pen?`<p class="hint">경고 시험은 통과할 때까지 이어서 풀어야 해요.</p>`:""}<div class="rbtns"><button type="button" class="btn" id="cont">이어하기</button>${T(sv.id).pen?"":`<button type="button" class="btn ghost" id="drop">처음부터 새로</button>`}</div></div>`:""}
   <form class="panel" id="f">
-    <div><label class="lbl" for="nm">이름</label><div class="nmrow"><input class="txt${name.trim()?" nmlock":""}" id="nm" autocomplete="name" maxlength="20" placeholder="이름을 입력하세요 (한 번만 쓰면 돼요)" value="${esc(name)}" ${name.trim()?"readonly":""}>${name.trim()?`<button type="button" class="btn ghost nmch" id="nmch">이름 바꾸기</button>`:""}</div></div>
+    <div><label class="lbl" for="nm">이름</label>${name.trim()?`<div class="nmrow" id="nmshow"><div class="txt nmlock">${esc(name)}</div><button type="button" class="btn ghost nmch" id="nmch">이름 바꾸기</button></div>`:""}<input class="txt" id="nm" type="text" autocomplete="off" maxlength="20" placeholder="이름을 입력하세요 (한 번만 쓰면 돼요)" value="${esc(name)}" ${name.trim()?"style=\"display:none\"":""}></div>
     <div class="modes" role="radiogroup" aria-label="시험 종류">
       <button type="button" class="book mode mday" role="radio" data-b="today" aria-checked="${BOOK==="today"}"><span class="mi">📘</span><b>단어 시험 보기</b><small>오늘의 80개</small></button>
       <button type="button" class="book mode mpen" role="radio" data-b="pen" aria-checked="${BOOK==="pen"}"><span class="mi">🚨</span><b>경고파트</b><small>지각 · 미테스트 · 수업경고</small></button>
@@ -525,7 +526,7 @@ function renderStart(){
   document.querySelectorAll(".wkb").forEach(b=>b.onclick=()=>{const k=g3Key(+b.dataset.w,+BOOK.slice(-1));BOOK=ALL[k]?k:g3Key(+b.dataset.w,1);META=ALL[BOOK].meta;DATA=ALL[BOOK].data;TESTS=testsFor(META);pick=TESTS[0].id;LS.set("wt-name",$("#nm").value);renderStart()});
   document.querySelectorAll(".book:not(.wkb)").forEach(b=>b.onclick=()=>{if(BOOK===b.dataset.b)return;BOOK=b.dataset.b;META=ALL[BOOK].meta;DATA=ALL[BOOK].data;TESTS=testsFor(META);pick=TESTS[0].id;try{localStorage.setItem("wt6-book-g3",BOOK)}catch(e){}LS.set("wt-name",$("#nm").value);renderStart()});
   const nm=$("#nm"),go=$("#go");
-  if($("#nmch"))$("#nmch").onclick=()=>{nm.readOnly=false;nm.classList.remove("nmlock");nm.select();nm.focus();$("#nmch").remove()};
+  if($("#nmch"))$("#nmch").onclick=()=>{$("#nmshow").remove();nm.style.display="";nm.focus();try{nm.setSelectionRange(0,nm.value.length)}catch(e){}};
   nm.addEventListener("change",()=>{if(nm.value.trim())LS.set("wt-name",nm.value.trim())});
   $("#tch").onclick=()=>renderTeacher();
   const penBook=typeof ALL!=="undefined"?Object.keys(ALL).find(k=>ALL[k].meta.tests==="pen"&&k!==BOOK&&LS.get("wt6-save-"+ALL[k].meta.key)):null;
