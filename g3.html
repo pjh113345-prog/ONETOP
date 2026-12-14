@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261214b";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261214c";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* 12/14 첫 화면 */
 .hero h1{font-family:var(--f-display);font-weight:400;font-size:30px;letter-spacing:.5px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -909,13 +909,28 @@ async function g3Class(off){off="all";
     if(!names.length){st.textContent=`아직 들어온 오답이 없어요.`;return}
     const per=`누적 (${stamp().slice(0,10)} 기준)`;
     const parts=names.map(n=>{const es=Object.entries(by[n]).map(([w,e])=>({q:srsQ({w,l:e.l}),c:e.c})).filter(x=>x.q).sort((a,b)=>b.c-a.c);return {n,es}}).filter(x=>x.es.length);
-    const top=`<div class="panel" style="display:grid;gap:6px"><b>👩‍🏫 반 전체 누적 오답 · ${per}</b><p class="hint" style="margin:0">${parts.map(x=>`${esc(x.n)} ${x.es.length}개`).join(" · ")}</p><p class="hint" style="margin:0">학생마다 누적 단어장 → 랜덤 100 시험지 버전1 → 버전2 → 답지 2장 순서예요. 다시 누르면 새로 뽑혀요. ‘인쇄하기’를 누르면 반 전체가 한 번에 인쇄돼요(컴퓨터 권장).</p></div>`;
-    showSheets(parts.map(x=>otWeekSheets({short:"고3 주간"},x.n,per,x.es)).join(""),()=>renderTeacher(),top,"");
+    st.textContent=`불러왔어요 ✓ 학생 ${parts.length}명`;G3_TPARTS={parts,per};g3Pick();
   }catch(e){st.textContent="불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}
+}
+let G3_TPARTS=null;
+function g3Pick(){const {parts,per}=G3_TPARTS;const box=$("#cpick");if(!box)return;
+  const sel=new Set(JSON.parse(LS.get("wt6-g3-tsel")||"null")||parts.map(x=>x.n));
+  box.innerHTML=`<b>✅ 뽑을 학생 고르기 <span class="hint">(${parts.length}명)</span></b>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost" id="pall" style="flex:1">전체 선택</button><button class="btn ghost" id="pnone" style="flex:1">전체 해제</button></div>
+  <div class="pickl" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">${parts.map((x,i)=>`<label style="display:flex;gap:8px;align-items:center;padding:10px 12px;border:1.5px solid #d6d9e0;border-radius:10px;background:#fff;cursor:pointer;font-weight:700"><input type="checkbox" data-i="${i}" ${sel.has(x.n)?"checked":""} style="width:20px;height:20px"> ${esc(x.n)} <span class="hint" style="margin-left:auto;font-weight:400">${x.es.length}개</span></label>`).join("")}</div>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pvoc" ${LS.get("wt6-g3-tvoc")==="0"?"":"checked"} style="width:20px;height:20px"> 누적 단어장도 같이 뽑기</label>
+  <button class="btn" id="pgo">🖨️ 고른 학생 시험지 + 답지 한 번에 만들기</button><p class="hint" id="pst" role="status"></p>`;
+  const cbs=()=>[...box.querySelectorAll("input[data-i]")];
+  $("#pall").onclick=()=>cbs().forEach(c=>c.checked=true);$("#pnone").onclick=()=>cbs().forEach(c=>c.checked=false);
+  $("#pgo").onclick=()=>{const ch=cbs().filter(c=>c.checked).map(c=>parts[+c.dataset.i]);if(!ch.length){$("#pst").textContent="학생을 한 명 이상 골라 주세요.";return}
+    const voc=$("#pvoc").checked;LS.set("wt6-g3-tvoc",voc?"1":"0");LS.set("wt6-g3-tsel",JSON.stringify(ch.map(x=>x.n)));
+    const html=ch.map(x=>{const h=otWeekSheets({short:"고3"},x.n,per,x.es);if(voc)return h;const d=document.createElement("div");d.innerHTML=h;const f=d.querySelector("article");if(f&&!f.classList.contains("tpage"))f.remove();return d.innerHTML}).join("");
+    const top=`<div class="panel" style="display:grid;gap:6px"><b>👩‍🏫 ${ch.length}명 · 누적 오답 · ${per}</b><p class="hint" style="margin:0">${ch.map(x=>`${esc(x.n)} ${x.es.length}개`).join(" · ")}</p><p class="hint" style="margin:0">학생마다 ${voc?"누적 단어장 → ":""}시험지 버전1(2쪽) → 버전2(2쪽) → 답지 순서예요. 시험지는 누적 오답 중 랜덤 100개, 다시 만들면 새로 뽑혀요. ‘인쇄하기’ 한 번이면 고른 학생 전부 인쇄돼요(컴퓨터 권장).</p></div>`;
+    showSheets(html,()=>{renderTeacher();g3Pick()},top,"")};
 }
 function renderTeacher(prev){
   app.innerHTML=`<div style="display:grid;gap:12px"><header class="brand"><div class="stampmark">원탑</div><div><h1>선생님 화면</h1><p>학생들이 시험을 볼 때마다 틀린 단어가 자동으로 모여요. 반 전체 학생별 누적 오답 단어장 + 그중 랜덤 100개 시험지 2개 + 답지를 한 번에 띄워요.</p></div></header>
-  <div class="panel" style="display:grid;gap:8px"><b>📥 반 전체 자동으로 불러오기</b><label class="lbl" for="ckey">선생님 비밀번호</label><input class="txt" id="ckey" type="password" autocomplete="off" value="${esc(LS.get("wt6-g3-tkey")||"")}"><button class="btn" id="cthis">📥 반 전체 누적 오답 불러오기 (학생별 랜덤 100)</button><p class="hint" id="cst" role="status"></p></div>
+  <div class="panel" style="display:grid;gap:8px"><b>📥 반 전체 자동으로 불러오기</b><label class="lbl" for="ckey">선생님 비밀번호</label><input class="txt" id="ckey" type="password" autocomplete="off" value="${esc(LS.get("wt6-g3-tkey")||"")}"><button class="btn" id="cthis">📥 반 전체 누적 오답 불러오기 (학생별 랜덤 100)</button><p class="hint" id="cst" role="status"></p><div id="cpick" style="display:grid;gap:8px"></div></div>
   <p class="hint" style="text-align:center">또는 학생이 보낸 링크·줄을 아래에 붙여 넣기</p>
   <div class="panel"><label class="lbl" for="tx">학생들이 보낸 줄 (여러 명이면 한 줄에 한 명씩, 한꺼번에 붙여 넣어도 돼요)</label><textarea class="txt" id="tx" rows="8" placeholder="${esc(META.code)}|오답노트|이름|날짜|개수|..."></textarea><button class="btn" id="mk">📝 단어장 + 시험지 버전1·2 + 답지 만들기</button><button class="btn ghost" id="mkv">📗 단어장만 만들기</button><p class="hint" id="terr" role="status"></p></div>
   <button class="btn ghost" id="tback">돌아가기</button></div>`;
