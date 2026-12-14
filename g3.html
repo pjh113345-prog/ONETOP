@@ -263,6 +263,15 @@ textarea.txt{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1.5
   .sheet{box-shadow:none;padding:0;border-radius:0;break-after:page}
   .sopts{grid-template-columns:1fr 1fr!important}
 }
+
+/* 12/14: 100문제 = 2쪽 고정 */
+.tpage .twq{columns:2;column-fill:auto;height:auto}
+.tpage .twq li{padding:6px 0 5px;font-size:14.5px}
+.tpage .twq .twline{height:18px}
+.tpage .tkeys{columns:2;column-fill:balance;font-size:12.5px}
+.tpage .tkeys li{padding:2px 0;line-height:1.35}
+.shead.small{font-size:13px;opacity:.85;margin-bottom:6px}
+@media print{.tpage{break-after:page;break-inside:avoid}.tpage .twq li{padding:6px 0 5px}}
 </style>
 
 <div id="flash"></div>
@@ -380,22 +389,20 @@ function wkWeekNotes(name,wk){const p=n=>String(n).padStart(2,"0"),ds=d=>`${d.ge
       const w=e.q.word;if(m[w]){m[w].c+=e.c||1;if(e.last>m[w].last)m[w].last=e.last}else m[w]={q:e.q,c:e.c||1,last:e.last}}}
   return Object.values(m).sort((x,y)=>y.c-x.c||(y.last>x.last?1:-1))}
 function g3All(){const ek=[];for(const k in ALL)if(k!=="pen"&&k!=="today")ek.push(...ALL[k].data.ek);return {meta:{short:"고3",code:"원탑고3"},data:{ek,ke:[],sac1:[],sac2:[],vocab:[],gram:[],order:[]}}}
-function renderWeek(name,off){
-  off=off||0;const mon=wkMon(off),es=wkLogEs(name,mon),fri=(()=>{const [y,m,d]=mon.split("-").map(Number);const x=new Date(y,m-1,d+4,12);const p=n=>String(n).padStart(2,"0");return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`})();
-  const per=`${mdStr(mon)}~${mdStr(fri)} (월~금)`,line=["원탑고3","오답노트",clean(name),per+" · 보낸 날 "+stamp().slice(0,10),es.length,es.map(e=>clean(e.q.word)+(e.c>1?"×"+e.c:"")).join(",")].join("|");
-  const sw=`<div class="rbtns"><button class="btn ghost" id="wprev">◀ ${off?"그 전 주":"지난주"}</button>${off<0?`<button class="btn ghost" id="wnext">${off===-1?"이번 주":"다음 주"} ▶</button>`:""}</div>`;
+function g3AllWrong(name){const m={};for(const k in ALL){let n={};try{n=JSON.parse(localStorage.getItem("wt6-note-"+ALL[k].meta.key+"-"+clean(name))||"{}")||{}}catch(e){}
+  for(const key in n){const e=n[key];if(!e||!e.q||e.q._t!=="ek")continue;const w=e.q.word;if(m[w]){m[w].c+=e.c||1;if(e.last>m[w].last)m[w].last=e.last}else{const q=srsQ({w,l:e.q.lesson})||e.q;m[w]={q:{...q,_t:"ek"},c:e.c||1,last:e.last||""}}}}
+  return Object.values(m).sort((x,y)=>y.c-x.c||(y.last>x.last?1:-1))}
+function renderWeek(name){
+  const es=g3AllWrong(name),per=`누적 (보낸 날 ${stamp().slice(0,10)})`,line=["원탑고3","오답노트",clean(name),per,es.length,es.map(e=>clean(e.q.word)+(e.c>1?"×"+e.c:"")).join(",")].join("|");
   if(!es.length){
-    app.innerHTML=`<div style="display:grid;gap:12px"><header class="brand"><div class="stampmark">원탑</div><div><h1>📄 ${esc(name)}의 ${off?"":"이번 주 "}오답 모음</h1><p>${per}</p></div></header><div class="panel"><p class="hint">이 주에 틀린 단어가 없어요. (같은 폰, 같은 이름으로 푼 기록만 모여요.)</p></div>${sw}<button class="btn ghost" id="wback">돌아가기</button></div>`;
-    scrollTo(0,0);
-  }else{
-    const top=`<div class="panel" style="display:grid;gap:8px"><b>📄 ${esc(name)} · ${per} 틀린 단어 ${es.length}개</b><p class="hint" style="margin:0">오늘의 시험·재시험·경고 시험에서 틀린 단어가 모두 모여요. 아래에 <b>단어장 → 시험지 버전1 → 버전2 → 버전1 답지 → 버전2 답지</b>가 차례로 있어요. 시험지 문제 순서는 열 때마다 새로 섞여요.</p><button class="btn" id="wcp">🔗 선생님께 이 시험지 링크 보내기 (${es.length}개)</button><input class="txt copyline" id="wline" readonly value="${esc(otExtUrl(line))}" aria-label="선생님께 보낼 시험지 링크">${sw}</div>`;
-    showSheets(otWeekSheets({short:"고3 주간"},name,per,es),renderStart,top,line);
-    $("#wcp").onclick=e=>otShareLink(e.currentTarget,line,$("#wline"));
-    $("#wline").onclick=()=>{const i=$("#wline");i.select();i.setSelectionRange(0,i.value.length)};
+    app.innerHTML=`<div style="display:grid;gap:12px"><header class="brand"><div class="stampmark">원탑</div><div><h1>📄 ${esc(name)}의 오답 모음</h1><p>지금까지 틀린 단어</p></div></header><div class="panel"><p class="hint">아직 틀린 단어가 없어요. (같은 폰, 같은 이름으로 푼 기록만 모여요.)</p></div><button class="btn ghost" id="wback">돌아가기</button></div>`;
+    scrollTo(0,0);$("#wback").onclick=renderStart;return;
   }
-  $("#wprev").onclick=()=>renderWeek(name,off-1);
-  if($("#wnext"))$("#wnext").onclick=()=>renderWeek(name,off+1);
-  if($("#wback"))$("#wback").onclick=renderStart;
+  const top=`<div class="panel" style="display:grid;gap:8px"><b>📄 ${esc(name)} · 지금까지 틀린 단어 ${es.length}개</b><p class="hint" style="margin:0">오늘의 시험·재시험·경고 시험에서 틀린 단어가 계속 쌓여요. <b>단어장</b>에는 전부, <b>시험지 버전1·2</b>(영어 보고 뜻 쓰기)에는 그중 랜덤 ${Math.min(G3_TESTN,es.length)}개가 순서만 다르게 나오고, 뒤에 답지가 있어요. 열 때마다 새로 뽑혀요.</p><button class="btn" id="wcp">🔗 선생님께 시험지 링크 보내기</button><input class="txt copyline" id="wline" readonly value="${esc(otExtUrl(line))}" aria-label="선생님께 보낼 시험지 링크"><button class="btn ghost" id="wre">🔀 시험지 다시 뽑기</button></div>`;
+  showSheets(otWeekSheets({short:"고3"},name,per,es),renderStart,top,line);
+  $("#wcp").onclick=e=>otShareLink(e.currentTarget,line,$("#wline"));
+  $("#wline").onclick=()=>{const i=$("#wline");i.select();i.setSelectionRange(0,i.value.length)};
+  $("#wre").onclick=()=>renderWeek(name);
 }
 
 
@@ -507,7 +514,7 @@ function renderStart(){
     :`<div class="penbox">${PG.map(([h,f])=>`<p class="pgh">${h}</p><div class="pgrid" role="radiogroup" aria-label="${h}">${TESTS.filter(x=>!x.hidden&&f(x)).map(x=>`<button type="button" class="test pchip" role="radio" id="t-${x.id}" data-id="${x.id}" aria-checked="${x.id===pick}"><b>${esc(x.name.replace("수업경고 ","").replace("미테스트 ",""))}</b><span>${total(x)}개</span></button>`).join("")}</div>`).join("")}<p class="hint" style="margin:6px 0 0">볼 때마다 전체 단어에서 새로 랜덤으로 나와요. 끝내기 전에는 다른 시험을 못 해요.</p></div>`}
     <p class="passline">✅ 통과: 모두 맞히기 · 틀린 것만 다 맞힐 때까지 다시 · 문제당 7초</p>
     <button class="btn big${BOOK==="pen"?" bad":""}" id="go" ${name.trim()?"":"disabled"}>${BOOK==="pen"?`🚨 ${t.name} ${n}개 시작하기`:"📘 오늘의 단어 시험 시작하기"}</button>
-    <div class="subbtns"><button type="button" class="btn ghost" id="wkn">📄 이번 주 오답 모음<small>단어장 + 시험지 2개 + 답지</small></button><button type="button" class="btn ghost" id="note">📒 내 오답 노트<small>${name.trim()?`지금까지 ${(()=>{let c=0;for(const k in ALL){try{c+=Object.keys(JSON.parse(localStorage.getItem("wt6-note-"+ALL[k].meta.key+"-"+clean(name))||"{}")||{}).length}catch(e){}}return c})()}개`:"틀린 단어 모아 보기"}</small></button></div>
+    <div class="subbtns"><button type="button" class="btn ghost" id="wkn">📄 누적 오답 모음<small>단어장 + 랜덤 100 시험지 2개 + 답지</small></button><button type="button" class="btn ghost" id="note">📒 내 오답 노트<small>${name.trim()?`지금까지 ${(()=>{let c=0;for(const k in ALL){try{c+=Object.keys(JSON.parse(localStorage.getItem("wt6-note-"+ALL[k].meta.key+"-"+clean(name))||"{}")||{}).length}catch(e){}}return c})()}개`:"틀린 단어 모아 보기"}</small></button></div>
     <button type="button" class="toggle" id="snd" aria-pressed="${soundOn}"><span class="sw"></span><span>효과음 ${soundOn?"켜짐":"꺼짐"}</span></button>
   </form>
   <button type="button" class="linkbtn" id="tch">👩‍🏫 선생님 화면 · 반 전체 오답 시험지</button>`;
@@ -697,7 +704,7 @@ function renderNote(name){
    ${es.length?`<button class="btn" id="prac">오답 노트 ${es.length}문제 다시 풀기</button><button class="btn ghost" id="nvoc">📗 학생용 단어장 PDF</button>`:""}
    ${groups.map(([s,a])=>`<div class="panel"><h2>${SUB[s].label} ${a.length}개</h2><ul class="list">${a.map(e=>wrongLi(e.q).replace("<li>",`<li><span class="cnt">${e.c}번 틀림 · 마지막 ${esc(e.last)}</span>`)).join("")}</ul></div>`).join("")||`<div class="panel"><p class="hint">아직 틀린 문제가 없어요. 시험을 풀면 틀린 문제가 여기에 계속 쌓여요.</p></div>`}
    ${allEs.length?`<div class="panel"><p class="hint" style="margin:0">(옛 버튼) <b>${WK}주차</b> 월~금(복습·경고 시험 포함)에서 틀린 단어 <b>${allEs.length}개 전부</b>가 들어가요. 선생님이 열면 버전1·2 시험지와 답지가 바로 나와요.</p><button class="btn" id="ncp">🔗 선생님께 ${WK}주차 시험지 링크 보내기 (${allEs.length}개)</button><input class="txt copyline" id="nline" readonly value="${esc(otExtUrl(allLine))}" aria-label="선생님께 보낼 시험지 링크"></div>`:""}
-   <button class="btn ghost" id="nwk">📄 이번 주(월~금) 오답 모음 · 단어장 + 시험지 2개 + 답지</button>
+   <button class="btn ghost" id="nwk">📄 누적 오답 모음 · 단어장 + 랜덤 100 시험지 2개 + 답지</button>
    <button class="btn ghost" id="nback">돌아가기</button></div>`;
   scrollTo(0,0);
   if($("#prac"))$("#prac").onclick=()=>{ac();startGame(name,"note",es.map(e=>e.q))};
@@ -731,7 +738,7 @@ function sheetOne(meta,name,date,es){
 /* ===== 12/02 준호: 학생용 단어장 / 선생님용 버전1·2 시험지 ===== */
 function otVocabSheet(meta,name,date,es){
   const rows=[...es].sort((a,b)=>b.c-a.c);
-  return `<article class="sheet" data-fn="원탑_오답단어장_${esc(String(name).replace(/[\\/:*?"<>|\s]+/g,""))}"><div class="shead"><b>원탑영어학원 · ${esc(meta.short)} 오답 단어장</b><span>${rows.length}개</span></div><div class="sinfo"><span>이름: <b>${esc(name)}</b></span><span>오답 기록: ${esc(date)}</span></div>
+  return `<article class="sheet" data-fn="원탑_오답단어장_${esc(String(name).replace(/[\\/:*?"<>|\s]+/g,""))}"><div class="shead"><b>원탑영어학원 · ${esc(meta.short)} 누적 오답 단어장</b><span>${rows.length}개</span></div><div class="sinfo"><span>이름: <b>${esc(name)}</b></span><span>오답 기록: ${esc(date)}</span></div>
   <table class="vtab"><thead><tr><th class="vn">#</th><th>영어</th><th>뜻</th><th class="vc">틀린 횟수</th></tr></thead><tbody>${rows.map(({q,c},i)=>{const w=q._t==="ke"||q._t==="ek"||q._t==="sac"?q.word:(q.answer||q.word||"");return `<tr><td class="vn">${i+1}</td><td class="vw" lang="en">${esc(w)}</td><td class="vm">${q.type?`<small>${esc(q.type)}</small>`:""}${esc(q.meaning||q.ko||"")}</td><td class="vc">${c>1?c+"번":""}</td></tr>`}).join("")}</tbody></table></article>`;
 }
 function otShufDiff(a){if(a.length<2)return [...a];let b,t=0;do{b=shuffle([...a]);t++}while(t<30&&b.some((x,i)=>x===a[i])&&a.length>3||b.every((x,i)=>x===a[i]));return b}
@@ -739,14 +746,17 @@ function otTeacherSheet(meta,name,date,es){
   const base=es.filter(e=>["ek","ke","sac"].includes(e.q._t)).map(e=>({...e.q,_t:e.q._t==="gox"?"gram":e.q._t}));
   const v1=shuffle([...base]),v2=otShufDiff(v1);
   const ver=(n,qs)=>{
-    const page=`<article class="sheet fit1"><div class="shead"><b><span class="tver">버전 ${n}</span>원탑영어학원 · ${esc(meta.short)} 오답 단어 시험</b><span>${qs.length}문제</span></div><div class="sinfo"><span>이름: <b>${esc(name)}</b></span><span>오답 기록: ${esc(date)}</span><span>시험 날짜: ____월 ____일</span><span>점수: ______ / ${qs.length}</span></div><p class="tins">영어 단어의 뜻을 우리말로 쓰시오.</p>
-      <ol class="twq">${qs.map((q,i)=>`<li><span class="twn">${i+1}.</span><span class="sen" lang="en">${esc(q.word)}</span><span class="twline"></span></li>`).join("")}</ol></article>`;
-    const key=`<article class="sheet fit1"><div class="shead"><b><span class="tver">버전 ${n}</span>정답 · ${esc(meta.short)} 오답 단어 시험</b><span>${esc(name)}</span></div><ol class="tkeys">${qs.map((q,i)=>`<li><b>${i+1}.</b> <span class="sen" lang="en">${esc(q.word)}</span> <small>${esc(q.type||"")}</small> <b class="ka">${esc(q.meaning||q.ans||"")}</b></li>`).join("")}</ol></article>`;
+    const ch=[];for(let k=0;k<qs.length;k+=50)ch.push(qs.slice(k,k+50));if(!ch.length)ch.push([]);
+    const pg=ch.length;
+    const page=ch.map((c,ci)=>`<article class="sheet fit1 tpage">${ci===0?`<div class="shead"><b><span class="tver">버전 ${n}</span>원탑영어학원 · ${esc(meta.short)} 누적 오답 단어 시험</b><span>${qs.length}문제</span></div><div class="sinfo"><span>이름: <b>${esc(name)}</b></span><span>오답 기록: ${esc(date)}</span><span>시험 날짜: ____월 ____일</span><span>점수: ______ / ${qs.length}</span></div><p class="tins">영어 단어의 뜻을 우리말로 쓰시오.</p>`:`<div class="shead small"><b><span class="tver">버전 ${n}</span>${esc(name)} · 이어서</b><span>${ci+1} / ${pg}쪽</span></div>`}
+      <ol class="twq">${c.map((q,i)=>`<li><span class="twn">${ci*50+i+1}.</span><span class="sen" lang="en">${esc(q.word)}</span><span class="twline"></span></li>`).join("")}</ol></article>`).join("");
+    const key=ch.map((c,ci)=>`<article class="sheet fit1 tpage"><div class="shead${ci?" small":""}"><b><span class="tver">버전 ${n}</span>정답 · ${esc(meta.short)} 오답 단어 시험</b><span>${esc(name)} · ${ci+1} / ${pg}쪽</span></div><ol class="tkeys">${c.map((q,i)=>`<li><b>${ci*50+i+1}.</b> <span class="sen" lang="en">${esc(q.word)}</span> <small>${esc(q.type||"")}</small> <b class="ka">${esc(q.meaning||q.ans||"")}</b></li>`).join("")}</ol></article>`).join("");
     return [page,key]};
   const [p1,k1]=ver(1,v1),[p2,k2]=ver(2,v2);
-  return (p1+p2+k1+k2).replace('<article class="sheet fit1">',`<article class="sheet fit1" data-fn="원탑_오답시험지_버전1·2_${esc(String(name).replace(/[\\/:*?"<>|\s]+/g,""))}">`);
+  return (p1+p2+k1+k2).replace('<article class="sheet fit1 tpage">',`<article class="sheet fit1 tpage" data-fn="원탑_오답시험지_버전1·2_${esc(String(name).replace(/[\\/:*?"<>|\s]+/g,""))}">`);
 }
-function otWeekSheets(meta,name,date,es){return otVocabSheet(meta,name,date,es).replace('data-fn="원탑_오답단어장_','data-fn="원탑_주간오답모음_')+otTeacherSheet(meta,name,date,es)}
+const G3_TESTN=100;
+function otWeekSheets(meta,name,date,es){const ek=es.filter(e=>e.q._t==="ek"||!e.q._t);const pick=shuffle(ek).slice(0,G3_TESTN);return otVocabSheet(meta,name,date,ek).replace('data-fn="원탑_오답단어장_','data-fn="원탑_누적오답모음_')+otTeacherSheet(meta,name,date+(ek.length>G3_TESTN?` · ${ek.length}개 중 랜덤 ${G3_TESTN}`:""),pick)}
 function q0head(qs){return qs.some(q=>q._t==="ke")&&!qs.some(q=>q._t!=="ke")?"뜻에 알맞은 영어를 고르시오.":"영어의 뜻으로 알맞은 것을 고르시오."}
 
 /* 12/03: 선생님께 시험지 링크 보내기 (공유 창 → 안 되면 복사) */
@@ -821,7 +831,7 @@ function showSheets(html,back,warn,line){
   const fname=(()=>{const f=html.match(/data-fn="([^"]*)"/);if(f)return f[1].replace(/&amp;/g,"&")+"_"+stamp().slice(0,10)+".pdf";const m=html.match(/이름: <b>([^<]*)<\/b>/);return "원탑_오답시험지_"+((m&&m[1])||"").replace(/[\\/:*?"<>|\s]+/g,"")+"_"+stamp().slice(0,10)+".pdf"})();
   const ext=!!line;
   const kakao=OT_INAPP?`<div class="kakaowarn"><b>카톡 안 화면이 작거나 잘 안 보이면</b><span>아래 버튼을 누르면 크롬·사파리로 이 시험지가 그대로 열려요.</span>${ext?`<button class="btn" id="sext">🌐 크롬·사파리로 열기</button>`:""}<span class="hint" style="margin:0">안 열리면: 오른쪽 위(또는 아래) ⋮ 메뉴 → ‘다른 브라우저로 열기’</span></div>`:"";
-  app.innerHTML=`<div class="noprint sbar">${kakao}<button class="btn" id="spdf" style="display:none">📥 PDF 파일로 저장 (폰·컴퓨터)</button><div id="sdone" style="display:none;gap:8px"></div><p class="pdfst hint" id="sst" role="status"></p><button class="btn ghost" id="sprint">🖨 인쇄하기 (컴퓨터·프린터)</button><p class="hint" id="shint">${/class="vtab"/.test(html)&&/class="tver"/.test(html)?"단어장 → 시험지 버전1 → 버전2 → 버전1 답지 → 버전2 답지 순서예요. ‘인쇄하기’를 누르면 한 번에 인쇄돼요.":/class="vtab"/.test(html)?"학생용 단어장이에요 (왼쪽 영어, 오른쪽 뜻).":/class="tver"/.test(html)?"선생님용: 1쪽 버전1, 2쪽 버전2, 3쪽 버전1 답지, 4쪽 버전2 답지예요.":"시험지 다음 쪽에 정답이 있어요."}</p>${warn||""}<button class="btn ghost" id="sback">돌아가기</button></div><div class="sheets">${html}</div>`;
+  app.innerHTML=`<div class="noprint sbar">${kakao}<button class="btn" id="spdf" style="display:none">📥 PDF 파일로 저장 (폰·컴퓨터)</button><div id="sdone" style="display:none;gap:8px"></div><p class="pdfst hint" id="sst" role="status"></p><button class="btn ghost" id="sprint">🖨 인쇄하기 (컴퓨터·프린터)</button><p class="hint" id="shint">${/class="vtab"/.test(html)&&/class="tver"/.test(html)?"누적 단어장 → 랜덤 시험지 버전1 → 버전2 → 버전1 답지 → 버전2 답지 순서예요. ‘인쇄하기’를 누르면 한 번에 인쇄돼요.":/class="vtab"/.test(html)?"학생용 단어장이에요 (왼쪽 영어, 오른쪽 뜻).":/class="tver"/.test(html)?"선생님용: 1쪽 버전1, 2쪽 버전2, 3쪽 버전1 답지, 4쪽 버전2 답지예요.":"시험지 다음 쪽에 정답이 있어요."}</p>${warn||""}<button class="btn ghost" id="sback">돌아가기</button></div><div class="sheets">${html}</div>`;
   otFitSheets();scrollTo(0,0);
   $("#sback").onclick=()=>{try{if(location.hash.indexOf("#sheet=")===0)history.replaceState(null,"",location.pathname+location.search)}catch(e){}back()};
   if(line&&/class="vtab"/.test(html)&&!/class="tver"/.test(html)&&line.indexOf("V!")!==0)line="V!"+line;
@@ -888,29 +898,29 @@ function parseNoteLines(txt){
   }
   return {out,bad};
 }
-async function g3Class(off){
+async function g3Class(off){off="all";
   const st=$("#cst"),key=($("#ckey").value||"").trim();LS.set("wt6-g3-tkey",key);
   if(!G3_SHEET){st.textContent="아직 구글 시트 연결 전이에요. (설정이 끝나면 여기서 바로 불러와요)";return}
-  const mon=wkMon(off);st.textContent="불러오는 중…";
+  const mon="all";st.textContent="불러오는 중…";
   try{const r=await fetch(G3_SHEET+"?mon="+encodeURIComponent(mon)+"&key="+encodeURIComponent(key));const j=await r.json();
     if(j.error){st.textContent="비밀번호가 틀렸어요.";return}
     const by={};for(const [name,word,lesson] of (j.rows||[])){const n=String(name).trim();if(!n)continue;const m=by[n]=by[n]||{};const e=m[word]=m[word]||{l:lesson,c:0};e.c++}
     const names=Object.keys(by).sort((a,b)=>a.localeCompare(b,"ko"));
-    if(!names.length){st.textContent=`${mdStr(mon)} 주에 들어온 오답이 아직 없어요.`;return}
-    const [y,mo,dd]=mon.split("-").map(Number),f=new Date(y,mo-1,dd+4),per=`${mdStr(mon)}~${f.getMonth()+1}월 ${f.getDate()}일 (월~금)`;
+    if(!names.length){st.textContent=`아직 들어온 오답이 없어요.`;return}
+    const per=`누적 (${stamp().slice(0,10)} 기준)`;
     const parts=names.map(n=>{const es=Object.entries(by[n]).map(([w,e])=>({q:srsQ({w,l:e.l}),c:e.c})).filter(x=>x.q).sort((a,b)=>b.c-a.c);return {n,es}}).filter(x=>x.es.length);
-    const top=`<div class="panel" style="display:grid;gap:6px"><b>👩‍🏫 반 전체 · ${per}</b><p class="hint" style="margin:0">${parts.map(x=>`${esc(x.n)} ${x.es.length}개`).join(" · ")}</p><p class="hint" style="margin:0">학생마다 단어장 → 시험지 버전1 → 버전2 → 버전1 답지 → 버전2 답지 순서예요. ‘인쇄하기’를 누르면 반 전체가 한 번에 인쇄돼요(컴퓨터 권장).</p></div>`;
+    const top=`<div class="panel" style="display:grid;gap:6px"><b>👩‍🏫 반 전체 누적 오답 · ${per}</b><p class="hint" style="margin:0">${parts.map(x=>`${esc(x.n)} ${x.es.length}개`).join(" · ")}</p><p class="hint" style="margin:0">학생마다 누적 단어장 → 랜덤 100 시험지 버전1 → 버전2 → 답지 2장 순서예요. 다시 누르면 새로 뽑혀요. ‘인쇄하기’를 누르면 반 전체가 한 번에 인쇄돼요(컴퓨터 권장).</p></div>`;
     showSheets(parts.map(x=>otWeekSheets({short:"고3 주간"},x.n,per,x.es)).join(""),()=>renderTeacher(),top,"");
   }catch(e){st.textContent="불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}
 }
 function renderTeacher(prev){
-  app.innerHTML=`<div style="display:grid;gap:12px"><header class="brand"><div class="stampmark">원탑</div><div><h1>선생님 화면</h1><p>학생들이 시험을 볼 때마다 틀린 단어가 자동으로 모여요. 반 전체 그 주 월~금 오답(단어장 + 시험지 2개 + 답지)을 한 번에 띄워요.</p></div></header>
-  <div class="panel" style="display:grid;gap:8px"><b>📥 반 전체 자동으로 불러오기</b><label class="lbl" for="ckey">선생님 비밀번호</label><input class="txt" id="ckey" type="password" autocomplete="off" value="${esc(LS.get("wt6-g3-tkey")||"")}"><div class="rbtns"><button class="btn" id="cthis">이번 주</button><button class="btn ghost" id="clast">지난주</button></div><p class="hint" id="cst" role="status"></p></div>
+  app.innerHTML=`<div style="display:grid;gap:12px"><header class="brand"><div class="stampmark">원탑</div><div><h1>선생님 화면</h1><p>학생들이 시험을 볼 때마다 틀린 단어가 자동으로 모여요. 반 전체 학생별 누적 오답 단어장 + 그중 랜덤 100개 시험지 2개 + 답지를 한 번에 띄워요.</p></div></header>
+  <div class="panel" style="display:grid;gap:8px"><b>📥 반 전체 자동으로 불러오기</b><label class="lbl" for="ckey">선생님 비밀번호</label><input class="txt" id="ckey" type="password" autocomplete="off" value="${esc(LS.get("wt6-g3-tkey")||"")}"><button class="btn" id="cthis">📥 반 전체 누적 오답 불러오기 (학생별 랜덤 100)</button><p class="hint" id="cst" role="status"></p></div>
   <p class="hint" style="text-align:center">또는 학생이 보낸 링크·줄을 아래에 붙여 넣기</p>
   <div class="panel"><label class="lbl" for="tx">학생들이 보낸 줄 (여러 명이면 한 줄에 한 명씩, 한꺼번에 붙여 넣어도 돼요)</label><textarea class="txt" id="tx" rows="8" placeholder="${esc(META.code)}|오답노트|이름|날짜|개수|..."></textarea><button class="btn" id="mk">📝 단어장 + 시험지 버전1·2 + 답지 만들기</button><button class="btn ghost" id="mkv">📗 단어장만 만들기</button><p class="hint" id="terr" role="status"></p></div>
   <button class="btn ghost" id="tback">돌아가기</button></div>`;
   const tx=$("#tx");tx.value=prev||"";scrollTo(0,0);
-  $("#cthis").onclick=()=>g3Class(0);$("#clast").onclick=()=>g3Class(-1);
+  $("#cthis").onclick=()=>g3Class(0);
   $("#tback").onclick=renderStart;
   const mk=V=>{const v=tx.value,{out,bad}=parseNoteLines(v);
     if(!out.length){$("#terr").textContent=bad[0]||"‘오답노트’가 들어 있는 줄을 찾지 못했어요. 학생이 📒 오답 노트에서 복사한 줄을 붙여 넣어 주세요.";return}
