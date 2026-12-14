@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261214f";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261214g";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* 12/14 첫 화면 */
 .hero h1{font-family:var(--f-display);font-weight:400;font-size:30px;letter-spacing:.5px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -286,6 +286,7 @@ textarea.txt{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1.5
 .lvb.lv1[aria-checked="true"]{color:#178a4c;background:#ecfaf2}.lvb.lv2[aria-checked="true"]{color:#1d6fb8;background:#ecf4fd}.lvb.lv3[aria-checked="true"]{color:#7a3fc4;background:#f4eefd}
 .lvb[aria-checked="true"] small{color:inherit;opacity:.85}
 .lvtag{font-size:11px;padding:1px 6px;border-radius:8px;font-weight:700}.lvt-기초{background:#ecfaf2;color:#178a4c}.lvt-중급{background:#ecf4fd;color:#1d6fb8}.lvt-심화{background:#f4eefd;color:#7a3fc4}
+.lvb .lvday{font-weight:800;color:inherit;opacity:.9}
 </style>
 
 <div id="flash"></div>
@@ -320,17 +321,18 @@ const G3_QWL={},G3_QIL={},G3_P0L={};
 const g3Uniq=a=>{const S=new Set();return a.filter(q=>!S.has(q.word)&&S.add(q.word))};
 [1,2,3].forEach(l=>{G3_QWL[l]=g3Uniq(G3_QW.filter(q=>g3LvOf(q.word)===l));G3_QIL[l]=g3Uniq(G3_QI.filter(q=>g3LvOf(q.word)===l));G3_P0L[l]={w:0,i:0}});
 const G3_LVCNT={};[1,2,3].forEach(l=>{G3_LVCNT[l]=new Set([...G3_QWL[l],...G3_QIL[l]].map(q=>q.word)).size});
+const G3_DAYL={1:100,2:80,3:70};function g3DayN(name){return G3_DAYL[g3Lv(name)]||80}
 function g3Lv(name){const v=+(LS.get("wt6-g3-lv-"+clean(name||""))||0);return v>=1&&v<=3?v:1}
 function g3SetLv(name,l){LS.set("wt6-g3-lv-"+clean(name||""),String(l))}
 const PKEYL=n=>"wt6-g3-prog-"+clean(n)+"-lv"+g3Lv(n);
 function g3ProgL(name){const p=jget(PKEYL(name),null);return p&&typeof p.w==="number"?p:{...G3_P0L[g3Lv(name)]}}
-function g3PenPool(name){const P=ALL.pen;if(!P)return;if(!P._all)P._all=P.data.ek;const l=g3Lv(name);let pool=P._all.filter(q=>g3LvOf(q.word)===l);
+function g3PenPool(name){const P=ALL.pen;if(!P)return;if(!P._all)P._all=P.data.ek;let pool=P._all.filter(q=>g3LvOf(q.word)<=2);
   if(pool.length<500){const near=l===1?[2,3]:l===3?[2,1]:[1,3];for(const k of near){if(pool.length>=500)break;pool=pool.concat(P._all.filter(q=>g3LvOf(q.word)===k).slice(0,500-pool.length))}}
   P.data.ek=pool}
-function lvRow(name){name=(name||"").trim();const l=g3Lv(name);return `<div class="lvrow" role="radiogroup" aria-label="단계">${[1,2,3].map(k=>`<button type="button" class="lvb lv${k}" role="radio" data-lv="${k}" aria-checked="${k===l}"><b>${G3_LVI[k]} ${G3_LVN[k]}</b><small>${k===1?"중3~고1":k===2?"고2":"고3·혼동어"} · ${G3_LVCNT[k].toLocaleString()}개</small></button>`).join("")}</div>`}
+function lvRow(name){name=(name||"").trim();const l=g3Lv(name);return `<div class="lvrow" role="radiogroup" aria-label="단계">${[1,2,3].map(k=>`<button type="button" class="lvb lv${k}" role="radio" data-lv="${k}" aria-checked="${k===l}"><b>${G3_LVI[k]} ${G3_LVN[k]}</b><small>${k===1?"중3~고1":k===2?"고2":"고3·혼동어"} · ${G3_LVCNT[k].toLocaleString()}개</small><small class="lvday">하루 ${G3_DAYL[k]}개</small></button>`).join("")}</div>`}
 
 const G3_DAYN=80;
-ALL.today={meta:{title:"고3 단어 시험",short:"단어 시험",sub:"하루 80 = 오늘 복습할 틀린 단어 + 새 단어 · 영어 보고 뜻 고르기",code:"원탑고3",key:"wt6-g3day",lessonName:{},tests:"g3day"},data:{ek:G3_SEQ,ke:[],sac1:[],sac2:[],vocab:[],gram:[],order:[]}};
+ALL.today={meta:{title:"고3 단어 시험",short:"단어 시험",sub:"하루 100·80·70(단계별) = 오늘 복습할 틀린 단어 + 새 단어 · 영어 보고 뜻 고르기",code:"원탑고3",key:"wt6-g3day",lessonName:{},tests:"g3day"},data:{ek:G3_SEQ,ke:[],sac1:[],sac2:[],vocab:[],gram:[],order:[]}};
 let BOOK = LS0("wt6-save-wt6-pen-g3")?"pen":"today";
 let META = ALL[BOOK].meta;
 let DATA = ALL[BOOK].data;
@@ -383,7 +385,7 @@ const TESTS_PENG3 = [
   TESTS_STD[TESTS_STD.length-1]
 ];
 const TESTS_G3DAY = [
-  {id:"d80",name:"오늘의 단어 시험",pass:0,parts:[["ek",80]],how:"오늘 복습할 차례가 된 틀린 단어(1·3·7·14·30일 뒤)와 새 단어를 합쳐 80개가 나와요. 영어를 보고 알맞은 한국어 뜻을 골라요. 문제당 7초, 모두 맞혀야 통과예요. 틀린 것은 다 맞힐 때까지 다시 풀어요."},
+  {id:"d80",name:"오늘의 단어 시험",pass:0,parts:[["ek",80]],how:"오늘 복습할 차례가 된 틀린 단어(1·3·7·14·30일 뒤)와 새 단어를 합쳐 단계별로 기초 100 · 중급 80 · 심화 70개가 나와요. 영어를 보고 알맞은 한국어 뜻을 골라요. 문제당 7초, 모두 맞혀야 통과예요. 틀린 것은 다 맞힐 때까지 다시 풀어요."},
   {id:"rev",name:"오늘의 복습",hidden:true,pass:0,parts:[["ek",0]],how:""},
   TESTS_STD[TESTS_STD.length-1]
 ];
@@ -475,16 +477,17 @@ function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function g3Prog(name){const p=jget(PKEY(name),null);return p&&typeof p.w==="number"?p:{...G3_P0}}
 /* 오늘 계획: 오늘 이미 만든 계획이 있으면 그대로. 없으면 복습(오래된 것부터, 최대 80) + 새 단어(단어:숙어 = 7:1) */
 function g3Plan(name){
-  const t=dayStr(0),old=jget(DKEY(name),null);
+  const t=dayStr(0),old=jget(DKEY(name),null),DN=g3DayN(name);
   if(old&&old.d===t&&Array.isArray(old.list)&&old.list.length&&(old.done||old.lv===g3Lv(name)))return old;
   const S=srsLoad(name);
-  const due=Object.values(S).filter(e=>e&&e.due<=t&&!G3_EASY.has(e.w)&&srsQ(e)).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:(b.miss||0)-(a.miss||0)).slice(0,G3_DAYN);
+  const due=Object.values(S).filter(e=>e&&e.due<=t&&!G3_EASY.has(e.w)&&srsQ(e)).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:(b.miss||0)-(a.miss||0)).slice(0,DN);
   const list=due.map(e=>({w:e.w,l:e.l,r:1})),has=new Set(list.map(x=>x.w));
   const LVL=g3Lv(name),p=g3ProgL(name),np={w:p.w,i:p.i};
-  const take=(Q,key,n)=>{let c=0,g=0;while(c<n&&g<Q.length){const q=Q[np[key]%Q.length];np[key]++;g++;if(has.has(q.word)||S[q.word])continue;has.add(q.word);list.push({w:q.word,l:q.lesson,r:0});c++}};
-  const r=G3_DAYN-list.length,ni=Math.min(r,Math.round(r/8));
+  const take=(Q,key,n,loose)=>{let c=0,g=0;while(c<n&&g<Q.length){const q=Q[np[key]%Q.length];np[key]++;g++;if(has.has(q.word)||(!loose&&S[q.word]))continue;has.add(q.word);list.push({w:q.word,l:q.lesson,r:0});c++}};
+  const r=DN-list.length,ni=Math.min(r,Math.round(r/8));
   take(G3_QWL[LVL],"w",r-ni);take(G3_QIL[LVL],"i",ni);
-  if(list.length<G3_DAYN)take(G3_QWL[LVL],"w",G3_DAYN-list.length);
+  if(list.length<DN)take(G3_QWL[LVL],"w",DN-list.length);
+  if(list.length<DN)take(G3_QWL[LVL],"w",DN-list.length,1);
   return {d:t,list,np,lv:LVL,done:false,nr:due.length,nn:list.length-due.length};
 }
 function g3DayList(name){const p=g3Plan(name);jset(DKEY(name),p);return p.list.map(x=>{const q=srsQ({w:x.w,l:x.l});return q&&{...q,_rev:!!x.r&&!p.done}}).filter(Boolean)}
@@ -533,17 +536,17 @@ function renderStart(){
   const t=T(pick),n=total(t),sv=loadG();
   const PG=[["⏰ 지각",x=>x.id==="pl"],["📵 단어시험 미테스트",x=>/^pm/.test(x.id)],["⚠️ 수업경고",x=>/^pw/.test(x.id)]];
   app.innerHTML=`
-  <header class="brand hero"><div class="stampmark">원탑</div><div><h1>고3 단어 시험</h1><p>매일 80개 · 틀린 단어는 잊을 때쯤 다시 나와요</p></div></header>
+  <header class="brand hero"><div class="stampmark">원탑</div><div><h1>고3 단어 시험</h1><p>기초 100 · 중급 80 · 심화 70 · 틀린 단어는 잊을 때쯤 다시 나와요</p></div></header>
   ${sv?`<div class="panel resume${T(sv.id).pen?" pen":""}"><b>이어서 풀던 시험이 있어요</b><p>${esc(sv.name)} · ${esc(T(sv.id).name)}${sv.pending?` · 틀린 ${sv.pending.length}문제 재시험이 남았어요`:`${sv.retry?" 오답재시험":""} · ${sv.qs.length}문제 중 ${sv.i+1}번째`}</p>${T(sv.id).pen?`<p class="hint">경고 시험은 통과할 때까지 이어서 풀어야 해요.</p>`:""}<div class="rbtns"><button type="button" class="btn" id="cont">이어하기</button>${T(sv.id).pen?"":`<button type="button" class="btn ghost" id="drop">처음부터 새로</button>`}</div></div>`:""}
   <form class="panel" id="f">
     <div><label class="lbl" for="nm">이름</label>${name.trim()?`<div class="nmrow" id="nmshow"><div class="txt nmlock">${esc(name)}</div><button type="button" class="btn ghost nmch" id="nmch">이름 바꾸기</button></div>`:""}<input class="txt" id="nm" type="text" autocomplete="off" maxlength="20" placeholder="이름을 입력하세요 (한 번만 쓰면 돼요)" value="${esc(name)}" ${name.trim()?"style=\"display:none\"":""}></div>
-    <div><label class="lbl">단계 <span class="hint" style="font-weight:400">· 새 단어와 경고파트가 이 단계에서 나와요 (복습은 그대로)</span></label><div id="lvbox">${lvRow(name)}</div></div>
+    <div><label class="lbl">단계 <span class="hint" style="font-weight:400">· 새 단어가 이 단계에서 나와요 (복습은 그대로)</span></label><div id="lvbox">${lvRow(name)}</div></div>
     <div class="modes" role="radiogroup" aria-label="시험 종류">
-      <button type="button" class="book mode mday" role="radio" data-b="today" aria-checked="${BOOK==="today"}"><span class="mi">📘</span><b>단어 시험 보기</b><small>오늘의 80개</small></button>
+      <button type="button" class="book mode mday" role="radio" data-b="today" aria-checked="${BOOK==="today"}"><span class="mi">📘</span><b>단어 시험 보기</b><small>오늘의 ${g3DayN(name)}개</small></button>
       <button type="button" class="book mode mpen" role="radio" data-b="pen" aria-checked="${BOOK==="pen"}"><span class="mi">🚨</span><b>경고파트</b><small>지각 · 미테스트 · 수업경고</small></button>
     </div>
     ${BOOK==="today"?`<div class="revbox" id="revbox">${dayBox(name)}</div>`
-    :`<div class="penbox">${PG.map(([h,f])=>`<p class="pgh">${h}</p><div class="pgrid" role="radiogroup" aria-label="${h}">${TESTS.filter(x=>!x.hidden&&f(x)).map(x=>`<button type="button" class="test pchip" role="radio" id="t-${x.id}" data-id="${x.id}" aria-checked="${x.id===pick}"><b>${esc(x.name.replace("수업경고 ","").replace("미테스트 ",""))}</b><span>${total(x)}개</span></button>`).join("")}</div>`).join("")}<p class="hint" style="margin:6px 0 0">볼 때마다 전체 단어에서 새로 랜덤으로 나와요. 끝내기 전에는 다른 시험을 못 해요.</p></div>`}
+    :`<div class="penbox">${PG.map(([h,f])=>`<p class="pgh">${h}</p><div class="pgrid" role="radiogroup" aria-label="${h}">${TESTS.filter(x=>!x.hidden&&f(x)).map(x=>`<button type="button" class="test pchip" role="radio" id="t-${x.id}" data-id="${x.id}" aria-checked="${x.id===pick}"><b>${esc(x.name.replace("수업경고 ","").replace("미테스트 ",""))}</b><span>${total(x)}개</span></button>`).join("")}</div>`).join("")}<p class="hint" style="margin:6px 0 0">볼 때마다 기초·중급 단어에서 새로 랜덤으로 나와요. 끝내기 전에는 다른 시험을 못 해요.</p></div>`}
     <p class="passline">✅ 통과: 모두 맞히기 · 틀린 것만 다 맞힐 때까지 다시 · 문제당 7초</p>
     <button class="btn big${BOOK==="pen"?" bad":""}" id="go" ${name.trim()?"":"disabled"}>${BOOK==="pen"?`🚨 ${t.name} ${n}개 시작하기`:"📘 오늘의 단어 시험 시작하기"}</button>
     <div class="subbtns"><button type="button" class="btn ghost" id="wkn">📄 누적 오답 모음<small>단어장 + 랜덤 100 시험지 2개 + 답지</small></button><button type="button" class="btn ghost" id="note">📒 내 오답 노트<small>${name.trim()?`지금까지 ${(()=>{let c=0;for(const k in ALL){try{c+=Object.keys(JSON.parse(localStorage.getItem("wt6-note-"+ALL[k].meta.key+"-"+clean(name))||"{}")||{}).length}catch(e){}}return c})()}개`:"틀린 단어 모아 보기"}</small></button></div>
