@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261214g";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261214h";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* 12/14 첫 화면 */
 .hero h1{font-family:var(--f-display);font-weight:400;font-size:30px;letter-spacing:.5px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -287,6 +287,9 @@ textarea.txt{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1.5
 .lvb[aria-checked="true"] small{color:inherit;opacity:.85}
 .lvtag{font-size:11px;padding:1px 6px;border-radius:8px;font-weight:700}.lvt-기초{background:#ecfaf2;color:#178a4c}.lvt-중급{background:#ecf4fd;color:#1d6fb8}.lvt-심화{background:#f4eefd;color:#7a3fc4}
 .lvb .lvday{font-weight:800;color:inherit;opacity:.9}
+
+.blankpg{display:grid;place-items:center;min-height:120px!important;color:#aaa;font-size:12px;background:repeating-linear-gradient(45deg,#fafafa,#fafafa 8px,#f1f1f1 8px,#f1f1f1 16px)!important}
+@media print{.blankpg{background:none!important}.blankpg p{display:none}}
 </style>
 
 <div id="flash"></div>
@@ -956,14 +959,17 @@ function g3Pick(){const {parts,per}=G3_TPARTS;const box=$("#cpick");if(!box)retu
   box.innerHTML=`<b>✅ 뽑을 학생 고르기 <span class="hint">(${parts.length}명)</span></b>
   <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost" id="pall" style="flex:1">전체 선택</button><button class="btn ghost" id="pnone" style="flex:1">전체 해제</button></div>
   <div class="pickl" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">${parts.map((x,i)=>`<label style="display:flex;gap:8px;align-items:center;padding:10px 12px;border:1.5px solid #d6d9e0;border-radius:10px;background:#fff;cursor:pointer;font-weight:700"><input type="checkbox" data-i="${i}" ${sel.has(x.n)?"checked":""} style="width:20px;height:20px"> ${esc(x.n)}${x.lv?` <span class="lvtag lvt-${x.lv}">${x.lv}</span>`:""} <span class="hint" style="margin-left:auto;font-weight:400">${x.es.length}개</span></label>`).join("")}</div>
-  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pvoc" ${LS.get("wt6-g3-tvoc")==="0"?"":"checked"} style="width:20px;height:20px"> 누적 단어장도 같이 뽑기</label>
   <button class="btn" id="pgo">🖨️ 고른 학생 시험지 + 답지 한 번에 만들기</button><p class="hint" id="pst" role="status"></p>`;
   const cbs=()=>[...box.querySelectorAll("input[data-i]")];
   $("#pall").onclick=()=>cbs().forEach(c=>c.checked=true);$("#pnone").onclick=()=>cbs().forEach(c=>c.checked=false);
   $("#pgo").onclick=()=>{const ch=cbs().filter(c=>c.checked).map(c=>parts[+c.dataset.i]);if(!ch.length){$("#pst").textContent="학생을 한 명 이상 골라 주세요.";return}
-    const voc=$("#pvoc").checked;LS.set("wt6-g3-tvoc",voc?"1":"0");LS.set("wt6-g3-tsel",JSON.stringify(ch.map(x=>x.n)));
-    const html=ch.map(x=>{const h=otWeekSheets({short:"고3"},x.n,per,x.es);if(voc)return h;const d=document.createElement("div");d.innerHTML=h;const f=d.querySelector("article");if(f&&!f.classList.contains("tpage"))f.remove();return d.innerHTML}).join("");
-    const top=`<div class="panel" style="display:grid;gap:6px"><b>👩‍🏫 ${ch.length}명 · 누적 오답 · ${per}</b><p class="hint" style="margin:0">${ch.map(x=>`${esc(x.n)}${x.lv?`(${x.lv})`:""} ${x.es.length}개`).join(" · ")}</p><p class="hint" style="margin:0">학생마다 ${voc?"누적 단어장 → ":""}시험지 버전1(2쪽) → 버전2(2쪽) → 답지 순서예요. 시험지는 누적 오답 중 랜덤 100개, 다시 만들면 새로 뽑혀요. ‘인쇄하기’ 한 번이면 고른 학생 전부 인쇄돼요(컴퓨터 권장).</p></div>`;
+    const voc=false;LS.set("wt6-g3-tsel",JSON.stringify(ch.map(x=>x.n)));
+    const G4={t1:[],k1:[],t2:[],k2:[],v:[]},BL=`<article class="sheet tpage blankpg"><p>빈 쪽 · 양면 인쇄용</p></article>`;
+    ch.forEach(x=>{const d=document.createElement("div");d.innerHTML=otWeekSheets({short:"고3"},x.n,per,x.es);const B={t1:[],k1:[],t2:[],k2:[]};
+      [...d.querySelectorAll("article")].forEach(a=>{if(!a.classList.contains("tpage")){G4.v.push(a.outerHTML);return}const v=/버전 2/.test((a.querySelector(".tver")||{}).textContent||"")?2:1;B[(a.querySelector(".tkeys")?"k":"t")+v].push(a.outerHTML)});
+      for(const k in B){if(!B[k].length)continue;G4[k].push(B[k].join("")+(B[k].length%2?BL:""))}});
+    const html=G4.t1.join("")+G4.k1.join("")+G4.t2.join("")+G4.k2.join("")+(voc?G4.v.join(""):"");
+    const top=`<div class="panel" style="display:grid;gap:6px"><b>👩‍🏫 ${ch.length}명 · 누적 오답 · ${per}</b><p class="hint" style="margin:0">${ch.map(x=>`${esc(x.n)}${x.lv?`(${x.lv})`:""} ${x.es.length}개`).join(" · ")}</p><p class="hint" style="margin:0">인쇄 순서: 전원 <b>버전1 시험지</b> → 전원 <b>버전1 답지</b> → 전원 <b>버전2 시험지</b> → 전원 <b>버전2 답지</b>${voc?" → 단어장":""}. <b>양면 인쇄</b>하면 학생 한 명 시험지가 한 장(앞뒤)이에요(쪽이 홀수면 빈 쪽을 넣어 다음 학생이 새 장에서 시작해요). 시험지는 누적 오답 중 랜덤 100개, 다시 만들면 새로 뽑혀요. ‘인쇄하기’ 한 번이면 고른 학생 전부 인쇄돼요(컴퓨터 권장).</p></div>`;
     showSheets(html,()=>{renderTeacher();g3Pick()},top,"")};
 }
 function renderTeacher(prev){
