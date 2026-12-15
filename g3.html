@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261214l";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261215a";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* 12/14 첫 화면 */
 .hero h1{font-family:var(--f-display);font-weight:400;font-size:30px;letter-spacing:.5px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -303,6 +303,7 @@ textarea.txt{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1.5
 .gradbox.done{background:linear-gradient(135deg,#e9fbef,#d3f5df);border:2px solid #29a35a}
 .gradres{border-radius:12px;padding:10px 12px;font-size:14px}.gradres.ok{background:#e9fbef;color:#14703a}.gradres.no{background:#fff3e6;color:#9a4b0c}
 .gradt{background:#fff1c9;color:#8a5a00}
+.nmwarn{margin:0 0 6px;font-size:13px;color:#b4441c;background:#fff1e8;border-radius:10px;padding:6px 10px}
 </style>
 
 <div id="flash"></div>
@@ -558,6 +559,10 @@ function bigConfetti(){const w=innerWidth;for(let k=0;k<4;k++)setTimeout(()=>{co
 
 /* start */
 let pick = TESTS[0].id;
+function g3NameOk(v){v=String(v||"").trim();return !!v&&!/[ㄱ-ㅎㅏ-ㅣ]/.test(v)&&/[가-힣A-Za-z]/.test(v)}
+function g3Migrate(a,b){a=clean(a||"");b=clean(b||"");if(!a||!b||a===b)return;try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));
+  const esc2=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),re=new RegExp("^(wt6-.*-)"+esc2(a)+"(-.*)?$");
+  for(const k of ks){const m=re.exec(k);if(!m)continue;const nk=m[1]+b+(m[2]||"");if(localStorage.getItem(nk)==null)localStorage.setItem(nk,localStorage.getItem(k))}}catch(e){}}
 function renderStart(){
   const name=LS.get("wt-name")||"";try{g3PenPool(name)}catch(e){}
   const t=T(pick),n=total(t),sv=loadG();
@@ -566,7 +571,7 @@ function renderStart(){
   <header class="brand hero"><div class="stampmark">원탑</div><div><h1>ONETOP 겨울방학<br>단어 시험</h1><p>기초 100 · 중급 80 · 심화 70 · 틀린 단어는 잊을 때쯤 다시 나와요</p></div></header>
   ${sv?`<div class="panel resume${T(sv.id).pen?" pen":""}"><b>이어서 풀던 시험이 있어요</b><p>${esc(sv.name)} · ${esc(T(sv.id).name)}${sv.pending?` · 틀린 ${sv.pending.length}문제 재시험이 남았어요`:`${sv.retry?" 오답재시험":""} · ${sv.qs.length}문제 중 ${sv.i+1}번째`}</p>${T(sv.id).pen?`<p class="hint">경고 시험은 통과할 때까지 이어서 풀어야 해요.</p>`:""}<div class="rbtns"><button type="button" class="btn" id="cont">이어하기</button>${T(sv.id).pen?"":`<button type="button" class="btn ghost" id="drop">처음부터 새로</button>`}</div></div>`:""}
   <form class="panel" id="f">
-    <div><label class="lbl" for="nm">이름</label>${name.trim()?`<div class="nmrow" id="nmshow"><div class="txt nmlock">${esc(name)}</div><button type="button" class="btn ghost nmch" id="nmch">이름 바꾸기</button></div>`:""}<input class="txt" id="nm" type="text" autocomplete="off" maxlength="20" placeholder="이름을 입력하세요 (한 번만 쓰면 돼요)" value="${esc(name)}" ${name.trim()?"style=\"display:none\"":""}></div>
+    <div><label class="lbl" for="nm">이름</label>${name.trim()&&!g3NameOk(name)?`<p class="nmwarn">⚠️ 이름을 정확히 써 주세요 (초성 말고 예: 이준혁). 바꾸면 지금까지 기록도 같이 옮겨져요.</p>`:""}${g3NameOk(name)?`<div class="nmrow" id="nmshow"><div class="txt nmlock">${esc(name)}</div><button type="button" class="btn ghost nmch" id="nmch">이름 바꾸기</button></div>`:""}<input class="txt" id="nm" type="text" autocomplete="off" maxlength="20" placeholder="이름을 입력하세요 (한 번만 쓰면 돼요)" value="${esc(name)}" ${g3NameOk(name)?"style=\"display:none\"":""}></div>
     <div><label class="lbl">단계 <span class="hint" style="font-weight:400">· 새 단어가 이 단계에서 나와요 (복습은 그대로)</span></label><div id="lvbox">${lvRow(name)}</div></div>
     <div class="modes" role="radiogroup" aria-label="시험 종류">
       <button type="button" class="book mode mday" role="radio" data-b="today" aria-checked="${BOOK==="today"}"><span class="mi">📘</span><b>단어 시험 보기</b><small>오늘의 ${g3DayN(name)}개</small></button>
@@ -575,7 +580,7 @@ function renderStart(){
     ${BOOK==="today"?`<div class="revbox" id="revbox">${dayBox(name)}</div><div id="gradbox">${g3GradBox(name)}</div>`
     :`<div class="penbox">${PG.map(([h,f])=>`<p class="pgh">${h}</p><div class="pgrid" role="radiogroup" aria-label="${h}">${TESTS.filter(x=>!x.hidden&&f(x)).map(x=>`<button type="button" class="test pchip" role="radio" id="t-${x.id}" data-id="${x.id}" aria-checked="${x.id===pick}"><b>${esc(x.name.replace("수업경고 ","").replace("미테스트 ",""))}</b><span>${total(x)}개</span></button>`).join("")}</div>`).join("")}<p class="hint" style="margin:6px 0 0">볼 때마다 기초·중급 위주 + 심화 조금(약 4:4:2) 섞어서 새로 랜덤으로 나와요. 끝내기 전에는 다른 시험을 못 해요.</p></div>`}
     <p class="passline">✅ 통과: 모두 맞히기 · 틀린 것만 다 맞힐 때까지 다시 · 문제당 7초</p>
-    <button class="btn big${BOOK==="pen"?" bad":""}" id="go" ${name.trim()?"":"disabled"}>${BOOK==="pen"?`🚨 ${t.name} ${n}개 시작하기`:"📘 오늘의 단어 시험 시작하기"}</button>
+    <button class="btn big${BOOK==="pen"?" bad":""}" id="go" ${g3NameOk(name)?"":"disabled"}>${BOOK==="pen"?`🚨 ${t.name} ${n}개 시작하기`:"📘 오늘의 단어 시험 시작하기"}</button>
     <div class="subbtns"><button type="button" class="btn ghost" id="wkn">📄 누적 오답 모음<small>단어장 + 랜덤 100 시험지 2개 + 답지</small></button><button type="button" class="btn ghost" id="note">📒 내 오답 노트<small>${name.trim()?`지금까지 ${(()=>{let c=0;for(const k in ALL){try{c+=Object.keys(JSON.parse(localStorage.getItem("wt6-note-"+ALL[k].meta.key+"-"+clean(name))||"{}")||{}).length}catch(e){}}return c})()}개`:"틀린 단어 모아 보기"}</small></button></div>
     <button type="button" class="toggle" id="snd" aria-pressed="${soundOn}"><span class="sw"></span><span>효과음 ${soundOn?"켜짐":"꺼짐"}</span></button>
   </form>
@@ -584,7 +589,7 @@ function renderStart(){
   document.querySelectorAll(".book:not(.wkb)").forEach(b=>b.onclick=()=>{if(BOOK===b.dataset.b)return;BOOK=b.dataset.b;META=ALL[BOOK].meta;DATA=ALL[BOOK].data;TESTS=testsFor(META);pick=TESTS[0].id;try{localStorage.setItem("wt6-book-g3",BOOK)}catch(e){}LS.set("wt-name",$("#nm").value);renderStart()});
   const nm=$("#nm"),go=$("#go");
   if($("#nmch"))$("#nmch").onclick=()=>{$("#nmshow").remove();nm.style.display="";nm.focus();try{nm.setSelectionRange(0,nm.value.length)}catch(e){}};
-  nm.addEventListener("change",()=>{if(nm.value.trim())LS.set("wt-name",nm.value.trim())});
+  nm.addEventListener("change",()=>{const v=nm.value.trim();if(!g3NameOk(v))return;const o=LS.get("wt-name")||"";if(o&&o!==v)g3Migrate(o,v);LS.set("wt-name",v)});
   if($("#gradbox"))$("#gradbox").onclick=e=>{const v=nm.value.trim();if(!v)return;const up=e.target.closest(".gradup");if(up){g3SetLv(v,+up.dataset.up);renderStart();return}
     if(e.target.closest(".gradgo")){if(lockPen)return;LS.set("wt-name",v);LS.set(g3TKey(v,g3Lv(v)),dayStr(0));clearG();ac();REV_FRESH=true;startGame(v,"grad",g3GradList(v))}};
   const lvBind=()=>app.querySelectorAll(".lvb").forEach(b=>b.onclick=()=>{const v=nm.value.trim();if(!v){nm.focus();nm.placeholder="이름을 먼저 입력하세요";return}LS.set("wt-name",v);g3SetLv(v,+b.dataset.lv);renderStart()});lvBind();
@@ -593,7 +598,7 @@ function renderStart(){
   const lockPen=(sv&&T(sv.id).pen)||!!penBook;
   if(penBook)$("#f").insertAdjacentHTML("afterbegin",`<p class="hint" style="color:var(--bad)"><b>${esc(ALL[penBook].meta.short)}에 끝내지 못한 시험이 있어요. 먼저 이어서 끝내세요.</b></p>`);
   if(lockPen){go.disabled=true;go.textContent="경고 시험부터 이어서 끝내세요"}
-  nm.oninput=()=>{go.disabled=lockPen||!nm.value.trim();if($("#revbox"))$("#revbox").innerHTML=dayBox(nm.value);$("#lvbox").innerHTML=lvRow(nm.value);lvBind()};
+  nm.oninput=()=>{go.disabled=lockPen||!g3NameOk(nm.value);if($("#revbox"))$("#revbox").innerHTML=dayBox(nm.value);$("#lvbox").innerHTML=lvRow(nm.value);lvBind()};
   revBind();
   $("#wkn").onclick=()=>{const v=nm.value.trim();if(!v){nm.focus();nm.placeholder="이름을 먼저 입력하세요";return}LS.set("wt-name",v);renderWeek(v)};
   $("#note").onclick=()=>{const v=nm.value.trim();if(!v){nm.focus();nm.placeholder="이름을 먼저 입력하세요";return}LS.set("wt-name",v);renderNote(v)};
@@ -601,7 +606,7 @@ function renderStart(){
   if($("#drop"))$("#drop").onclick=()=>{clearG();renderStart()};
   app.querySelectorAll(".test").forEach(b=>b.onclick=()=>{pick=b.dataset.id;LS.set(META.key+"-test",pick);LS.set("wt-name",nm.value);renderStart();const el=$("#t-"+pick);if(el)el.focus()});
   $("#snd").onclick=e=>{soundOn=!soundOn;LS.set("wt-sound",soundOn?"on":"off");e.currentTarget.setAttribute("aria-pressed",soundOn);e.currentTarget.lastElementChild.textContent="효과음 "+(soundOn?"켜짐":"꺼짐");if(soundOn)sfxRight(1)};
-  $("#f").onsubmit=e=>{e.preventDefault();if(lockPen)return;const v=nm.value.trim();if(!v)return;clearG();LS.set("wt-name",v);ac();startGame(v,pick)};
+  $("#f").onsubmit=e=>{e.preventDefault();if(lockPen)return;const v=nm.value.trim();if(!g3NameOk(v)){nm.focus();return}{const o=LS.get("wt-name")||"";if(o&&o!==v)g3Migrate(o,v)}clearG();LS.set("wt-name",v);ac();startGame(v,pick)};
 }
 
 /* game */
