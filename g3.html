@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261215a";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261216a";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* 12/14 첫 화면 */
 .hero h1{font-family:var(--f-display);font-weight:400;font-size:30px;letter-spacing:.5px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -498,7 +498,18 @@ const G3_SHEET="https://script.google.com/macros/s/AKfycbw1fQRwKvpEdAB55Lwib5ABg
 function g3GradSend(l){try{if(!G3_SHEET)return;fetch(G3_SHEET,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({name:clean(G.name),test:"🎓 졸업 · "+G3_LVN[l],at:stamp(),mon:wkMon(0),rows:[["🎓졸업","grad"]]}),keepalive:true}).catch(()=>{})}catch(e){}}
 function g3Send(){try{if(!G3_SHEET||!G||!G.wrong.length)return;const rows=G.wrong.map(q=>{const o=q._o||q;return o._t==="ek"&&o.lesson?[o.word,o.lesson]:null}).filter(Boolean);if(!rows.length)return;
   const body=JSON.stringify({name:clean(G.name),test:G.t.name+(G.retry?" 재시험":"")+" · "+G3_LVN[g3Lv(G.name)],at:stamp(),mon:wkMon(0),rows});
-  fetch(G3_SHEET,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body,keepalive:true}).catch(()=>{})}catch(e){}}
+  g3Post(body)}catch(e){}}
+/* 선생님 화면 이름 바꿔 보기 (12/16 준호: ㅇㅈㅎ = 윤제효) */
+const G3_ALIAS={"ㅇㅈㅎ":"윤제효"};
+const G3_OBX="wt6-g3-outbox";
+function g3Raw(body){try{return fetch(G3_SHEET,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body,keepalive:true}).catch(()=>{})}catch(e){}}
+function g3Post(body){try{const ob=JSON.parse(localStorage.getItem(G3_OBX)||"[]");ob.push({b:body,t:Date.now(),n:1});localStorage.setItem(G3_OBX,JSON.stringify(ob.slice(-40)))}catch(e){}g3Raw(body)}
+/* 열 때마다: 보낼 함에서 4일 안 된 것 최대 3번까지 다시 보냄(같은 줄은 선생님 화면에서 한 번만 셈) + 이 폰 기록 한 번 복구 */
+function g3Flush(){if(!G3_SHEET)return;try{const now=Date.now(),ob=JSON.parse(localStorage.getItem(G3_OBX)||"[]").filter(x=>x&&x.b&&now-x.t<4*864e5&&x.n<3);
+  ob.forEach(x=>{x.n++;g3Raw(x.b)});localStorage.setItem(G3_OBX,JSON.stringify(ob))}catch(e){}
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf("wt6-srs-g3-")!==0)continue;const nm=k.slice(11);if(!g3NameOk(nm)||localStorage.getItem("wt6-g3-sync1-"+nm))continue;
+    const S=srsLoad(nm),rows=Object.values(S).filter(e=>e&&e.w&&e.l&&ALL[e.l]).map(e=>[e.w,e.l]);localStorage.setItem("wt6-g3-sync1-"+nm,"1");if(!rows.length)continue;
+    g3Raw(JSON.stringify({name:nm,test:"기록 복구 · "+G3_LVN[g3Lv(nm)],at:stamp(),mon:wkMon(0),rows}))}}catch(e){}}
 const PKEY=n=>"wt6-g3-prog-"+clean(n),DKEY=n=>"wt6-g3-day-"+clean(n);
 function jget(k,d){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
 function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -995,7 +1006,8 @@ async function g3Class(off){off="all";
   const mon="all";st.textContent="불러오는 중…";
   try{const r=await fetch(G3_SHEET+"?mon="+encodeURIComponent(mon)+"&key="+encodeURIComponent(key));const j=await r.json();
     if(j.error){st.textContent="비밀번호가 틀렸어요.";return}
-    const by={},LVA={},GRD={};for(const [name,word,lesson,test,at] of (j.rows||[])){const n=String(name).trim();if(!n)continue;const gg=/🎓 졸업 · (기초|중급|심화)/.exec(test||"");if(gg){(GRD[n]=GRD[n]||new Set).add(gg[1])}const mm=/· (기초|중급|심화)/.exec(test||"");if(mm&&(!LVA[n]||String(at)>=LVA[n].at))LVA[n]={l:mm[1],at:String(at)};const m=by[n]=by[n]||{};const e=m[word]=m[word]||{l:lesson,c:0};e.c++}
+    const by={},LVA={},GRD={},SEEN=new Set(),RCV=[];for(const [name,word,lesson,test,at] of (j.rows||[])){const n0=String(name).trim(),n=G3_ALIAS[n0]||n0;if(!n)continue;const sk=n+"|"+word+"|"+test+"|"+at;if(SEEN.has(sk))continue;SEEN.add(sk);if(/^기록 복구/.test(test||"")){RCV.push([n,word,lesson,test,at]);continue}const gg=/🎓 졸업 · (기초|중급|심화)/.exec(test||"");if(gg){(GRD[n]=GRD[n]||new Set).add(gg[1])}const mm=/· (기초|중급|심화)/.exec(test||"");if(mm&&(!LVA[n]||String(at)>=LVA[n].at))LVA[n]={l:mm[1],at:String(at)};const m=by[n]=by[n]||{};const e=m[word]=m[word]||{l:lesson,c:0};e.c++}
+    for(const [n,word,lesson,test,at] of RCV){const mm=/· (기초|중급|심화)/.exec(test||"");if(mm&&!LVA[n])LVA[n]={l:mm[1],at:String(at)};const m=by[n]=by[n]||{};if(!m[word])m[word]={l:lesson,c:1}}
     const names=Object.keys(by).sort((a,b)=>a.localeCompare(b,"ko"));
     if(!names.length){st.textContent=`아직 들어온 오답이 없어요.`;return}
     const per=`누적 (${stamp().slice(0,10)} 기준)`;
@@ -1081,7 +1093,7 @@ function renderResult(){
 try{if(location.hash==="#teacher")renderTeacher()}catch(e){}
 try{if(location.hash.indexOf("#sheet=")===0){let ln=decodeURIComponent(location.hash.slice(7));const V=ln.indexOf("V!")===0;if(V)ln=ln.slice(2);const {out}=parseNoteLines(ln);if(out.length)showSheets(out.map(o=>(V?otVocabSheet:otWeekSheets)(o.meta,o.name,o.date,o.es)).join(""),renderStart,"",ln)}}catch(e){}
 
-;window.__otReady=1;
+;try{setTimeout(g3Flush,1500)}catch(e){};window.__otReady=1;
 </script>
 
 </body></html>
