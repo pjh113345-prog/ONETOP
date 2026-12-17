@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261216a";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* 새 버전 자동 불러오기 */(function(){var V="20261217a";try{if(!/github\.io$/.test(location.hostname))return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){var n=j&&j.g3;if(!n||n===V)return;var k="wt6-reload-g3-"+n;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.replace(location.pathname+"?v="+n+location.hash)}).catch(function(){})}catch(e){}})();</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* 12/14 첫 화면 */
 .hero h1{font-family:var(--f-display);font-weight:400;font-size:30px;letter-spacing:.5px}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -304,6 +304,23 @@ textarea.txt{width:100%;font:inherit;font-size:14px;padding:10px 12px;border:1.5
 .gradres{border-radius:12px;padding:10px 12px;font-size:14px}.gradres.ok{background:#e9fbef;color:#14703a}.gradres.no{background:#fff3e6;color:#9a4b0c}
 .gradt{background:#fff1c9;color:#8a5a00}
 .nmwarn{margin:0 0 6px;font-size:13px;color:#b4441c;background:#fff1e8;border-radius:10px;padding:6px 10px}
+
+/* 12/17: 한 쪽에 100문제 (시험지 3단×34줄, 답지 2단×50줄) */
+.tp1{display:flex;flex-direction:column;box-sizing:border-box}
+.tp1 .shead{margin-bottom:4px;padding-bottom:4px}
+.tp1 .sinfo{margin-bottom:3px;font-size:12.5px}
+.tp1 .tins{margin:2px 0 4px;padding:2px 8px;font-size:12px}
+.twq3{list-style:none;padding:0;margin:0;flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(34,minmax(0,1fr));column-gap:14px}
+.twq3 li{display:flex;align-items:flex-end;gap:4px;padding-bottom:2px;min-width:0;font-size:13px;line-height:1.1}
+.twq3 .twn{color:#666;font-size:10.5px;width:20px;flex:none;text-align:right}
+.twq3 .sen{font-weight:700;white-space:nowrap;flex:none}
+.twq3 .ws2{font-size:11.5px}.twq3 .ws3{font-size:10px;letter-spacing:-.2px}
+.twq3 .twline{flex:1;min-width:30px;border-bottom:1px solid #888;height:1px}
+.tkeys2{list-style:none;padding:0;margin:2px 0 0;display:grid;grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(50,auto);column-gap:18px;font-size:11px;line-height:1.3}
+.tkeys2 li{padding:1px 0;border-bottom:1px dotted #ccc;min-width:0}
+.tkeys2 .sen{font-weight:700}.tkeys2 .ka{color:#1d3ab8;margin-left:3px}
+@media screen{.sheets .tp1{height:1018px;min-height:0;overflow:hidden}.sheets .tp1[data-k]{height:auto;min-height:1018px;overflow:visible}}
+@media print{.sheet.tp1{height:270mm;overflow:hidden;break-after:page;break-inside:avoid}}
 </style>
 
 <div id="flash"></div>
@@ -848,14 +865,14 @@ function otTeacherSheet(meta,name,date,es){
   const base=es.filter(e=>["ek","ke","sac"].includes(e.q._t)).map(e=>({...e.q,_t:e.q._t==="gox"?"gram":e.q._t}));
   const v1=shuffle([...base]),v2=otShufDiff(v1);
   const ver=(n,qs)=>{
-    const ch=[];for(let k=0;k<qs.length;k+=50)ch.push(qs.slice(k,k+50));if(!ch.length)ch.push([]);
-    const pg=ch.length;
-    const page=ch.map((c,ci)=>`<article class="sheet fit1 tpage">${ci===0?`<div class="shead"><b><span class="tver">버전 ${n}</span>원탑영어학원 · ${esc(meta.short)} 누적 오답 단어 시험</b><span>${qs.length}문제</span></div><div class="sinfo"><span>이름: <b>${esc(name)}</b></span><span>오답 기록: ${esc(date)}</span><span>시험 날짜: ____월 ____일</span><span>점수: ______ / ${qs.length}</span></div><p class="tins">영어 단어의 뜻을 우리말로 쓰시오.</p>`:`<div class="shead small"><b><span class="tver">버전 ${n}</span>${esc(name)} · 이어서</b><span>${ci+1} / ${pg}쪽</span></div>`}
-      <ol class="twq">${c.map((q,i)=>`<li><span class="twn">${ci*50+i+1}.</span><span class="sen" lang="en">${esc(q.word)}</span><span class="twline"></span></li>`).join("")}</ol></article>`).join("");
-    const key=ch.map((c,ci)=>`<article class="sheet fit1 tpage"><div class="shead${ci?" small":""}"><b><span class="tver">버전 ${n}</span>정답 · ${esc(meta.short)} 오답 단어 시험</b><span>${esc(name)} · ${ci+1} / ${pg}쪽</span></div><ol class="tkeys">${c.map((q,i)=>`<li><b>${ci*50+i+1}.</b> <span class="sen" lang="en">${esc(q.word)}</span> <small>${esc(q.type||"")}</small> <b class="ka">${esc(q.meaning||q.ans||"")}</b></li>`).join("")}</ol></article>`).join("");
+    const ch=[];for(let k=0;k<qs.length;k+=100)ch.push(qs.slice(k,k+100));if(!ch.length)ch.push([]);
+    const pg=ch.length,lab=n===1?"시험":"재시험",ws=w=>{const L=String(w).length;return L>18?" ws3":L>14?" ws2":""};
+    const page=ch.map((c,ci)=>`<article class="sheet fit1 tpage tp1" data-v="${n}"><div class="shead"><b><span class="tver">${lab}</span>원탑영어학원 · ${esc(meta.short)} 누적 오답 단어 ${lab}</b><span>${pg>1?`${ci+1}/${pg}쪽 · `:""}${qs.length}문제</span></div><div class="sinfo"><span>이름: <b>${esc(name)}</b></span><span>오답 기록: ${esc(date)}</span><span>날짜: ____월 ____일</span><span>점수: ______ / ${qs.length}</span></div><p class="tins">영어 단어의 뜻을 우리말로 쓰시오.</p>
+      <ol class="twq3">${c.map((q,i)=>`<li><span class="twn">${ci*100+i+1}</span><span class="sen${ws(q.word)}" lang="en">${esc(q.word)}</span><span class="twline"></span></li>`).join("")}</ol></article>`).join("");
+    const key=ch.map((c,ci)=>`<article class="sheet fit1 tpage tp1" data-v="${n}" data-k="1"><div class="shead"><b><span class="tver">${lab}</span>정답 · ${esc(meta.short)} 오답 단어 ${lab}</b><span>${esc(name)}${pg>1?` · ${ci+1}/${pg}쪽`:""}</span></div><ol class="tkeys2">${c.map((q,i)=>`<li><b>${ci*100+i+1}.</b> <span class="sen" lang="en">${esc(q.word)}</span> <b class="ka">${esc(q.meaning||q.ans||"")}</b></li>`).join("")}</ol></article>`).join("");
     return [page,key]};
   const [p1,k1]=ver(1,v1),[p2,k2]=ver(2,v2);
-  return (p1+p2+k1+k2).replace('<article class="sheet fit1 tpage">',`<article class="sheet fit1 tpage" data-fn="원탑_오답시험지_버전1·2_${esc(String(name).replace(/[\\/:*?"<>|\s]+/g,""))}">`);
+  return (p1+p2+k1+k2).replace('<article class="sheet fit1 tpage tp1" data-v="1">',`<article class="sheet fit1 tpage tp1" data-v="1" data-fn="원탑_오답시험지_버전1·2_${esc(String(name).replace(/[\\/:*?"<>|\s]+/g,""))}">`);
 }
 const G3_TESTN=100;
 function otWeekSheets(meta,name,date,es){const ek=es.filter(e=>e.q._t==="ek"||!e.q._t);const pick=shuffle(ek).slice(0,G3_TESTN);return otVocabSheet(meta,name,date,ek).replace('data-fn="원탑_오답단어장_','data-fn="원탑_누적오답모음_')+otTeacherSheet(meta,name,date+(ek.length>G3_TESTN?` · ${ek.length}개 중 랜덤 ${G3_TESTN}`:""),pick)}
@@ -1028,10 +1045,10 @@ function g3Pick(){const {parts,per}=G3_TPARTS;const box=$("#cpick");if(!box)retu
     const voc=false;LS.set("wt6-g3-tsel",JSON.stringify(ch.map(x=>x.n)));
     const G4={t1:[],k1:[],t2:[],k2:[],v:[]},BL=`<article class="sheet tpage blankpg"><p>빈 쪽 · 양면 인쇄용</p></article>`;
     ch.forEach(x=>{const d=document.createElement("div");d.innerHTML=otWeekSheets({short:"ONETOP 겨울방학"},x.n,per,x.es);const B={t1:[],k1:[],t2:[],k2:[]};
-      [...d.querySelectorAll("article")].forEach(a=>{if(!a.classList.contains("tpage")){G4.v.push(a.outerHTML);return}const v=/버전 2/.test((a.querySelector(".tver")||{}).textContent||"")?2:1;B[(a.querySelector(".tkeys")?"k":"t")+v].push(a.outerHTML)});
-      for(const k in B){if(!B[k].length)continue;G4[k].push(B[k].join("")+(B[k].length%2?BL:""))}});
-    const html=G4.t1.join("")+G4.k1.join("")+G4.t2.join("")+G4.k2.join("")+(voc?G4.v.join(""):"");
-    const top=`<div class="panel" style="display:grid;gap:6px"><b>👩‍🏫 ${ch.length}명 · 누적 오답 · ${per}</b><p class="hint" style="margin:0">${ch.map(x=>`${esc(x.n)}${x.lv?`(${x.lv})`:""} ${x.es.length}개`).join(" · ")}</p><p class="hint" style="margin:0">인쇄 순서: 전원 <b>버전1 시험지</b> → 전원 <b>버전1 답지</b> → 전원 <b>버전2 시험지</b> → 전원 <b>버전2 답지</b>${voc?" → 단어장":""}. <b>양면 인쇄</b>하면 학생 한 명 시험지가 한 장(앞뒤)이에요(쪽이 홀수면 빈 쪽을 넣어 다음 학생이 새 장에서 시작해요). 시험지는 누적 오답 중 랜덤 100개, 다시 만들면 새로 뽑혀요. ‘인쇄하기’ 한 번이면 고른 학생 전부 인쇄돼요(컴퓨터 권장).</p></div>`;
+      [...d.querySelectorAll("article")].forEach(a=>{if(!a.classList.contains("tpage")){G4.v.push(a.outerHTML);return}const v=a.dataset.v==="2"?2:1;B[(a.dataset.k?"k":"t")+v].push(a.outerHTML)});
+      const T=B.t1.concat(B.t2),K=B.k1.concat(B.k2);if(T.length)G4.t1.push(T.join("")+(T.length%2?BL:""));if(K.length)G4.k1.push(K.join("")+(K.length%2?BL:""))});
+    const html=G4.t1.join("")+G4.k1.join("")+(voc?G4.v.join(""):"");
+    const top=`<div class="panel" style="display:grid;gap:6px"><b>👩‍🏫 ${ch.length}명 · 누적 오답 · ${per}</b><p class="hint" style="margin:0">${ch.map(x=>`${esc(x.n)}${x.lv?`(${x.lv})`:""} ${x.es.length}개`).join(" · ")}</p><p class="hint" style="margin:0"><b>양면 인쇄</b>하면 학생 한 명이 <b>종이 한 장</b>: 앞면 = 시험 100개, 뒷면 = 재시험 100개(다른 순서). 인쇄 순서: 전원 시험지 → 전원 답지(답지도 앞면 시험 답 100개, 뒷면 재시험 답 100개). 시험지는 누적 오답 중 랜덤 100개, 다시 만들면 새로 뽑혀요. ‘인쇄하기’ 한 번이면 고른 학생 전부 인쇄돼요(컴퓨터 권장).</p></div>`;
     showSheets(html,()=>{renderTeacher();g3Pick()},top,"")};
 }
 function renderTeacher(prev){
