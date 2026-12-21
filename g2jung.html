@@ -66,6 +66,29 @@ input[type=text]:focus{outline:none;border-color:var(--accent)}
 .toast.on{opacity:1}
 .top{display:flex;justify-content:space-between;align-items:center}
 .link{background:none;border:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:6px 0}
+
+.tbox{display:grid;gap:8px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}
+.pick label{display:flex;gap:8px;align-items:center;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:15px;color:var(--ink)}
+.pick input{width:20px;height:20px}
+.pick small{margin-left:auto;font-weight:400;color:var(--muted)}
+.row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row2 input[type=number]{width:80px;font:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:10px}
+.sheets{margin-top:14px}
+.sheet{background:#fff;color:#111;width:100%;max-width:760px;margin:0 auto 16px;padding:28px 30px;box-shadow:0 2px 10px rgba(0,0,0,.18);font-family:var(--f-body)}
+.shd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:5px;margin-bottom:6px;font-size:14px}
+.shd b{font-size:15px}
+.sin{display:flex;gap:18px;font-size:12px;margin-bottom:8px}
+.tq{columns:3;column-gap:16px;list-style:none;padding:0;margin:0;font-size:11.5px}
+.tq li{break-inside:avoid;display:flex;gap:3px;align-items:flex-end;height:22.6px;border-bottom:1px solid #bbb;padding-bottom:2px}
+.tq li i{font-style:normal;color:#666;width:22px;flex:none;text-align:right}
+.tq li span{font-family:var(--f-en);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk{columns:2;column-gap:20px;list-style:none;padding:0;margin:0;font-size:11px}
+.tk li{break-inside:avoid;line-height:1.42;padding:1px 0;border-bottom:1px dotted #ccc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk li i{font-style:normal;color:#666;display:inline-block;width:24px;text-align:right;margin-right:4px}
+.tk li b{font-family:var(--f-en)}
+.blank{visibility:hidden}
+@media print{@page{size:A4;margin:10mm}html,body{background:#fff}.noprint{display:none!important}.wrap{max-width:none;padding:0}.sheet{box-shadow:none;margin:0;padding:0;max-width:none;break-after:page;page-break-after:always}.sheets{margin:0}.brand{display:none}.sheet:last-child{break-after:auto;page-break-after:auto}}
 </style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
@@ -105,13 +128,14 @@ function home(){stopTimer();var u=S.name?U():null;
   if(u&&u.cur){var c=u.cur;h+='<div class="card resume"><h2>⏸ 이어하기</h2><div class="muted">'+(c.mode=="note"?"오답 노트 다시 풀기":(c.r+1)+"회 "+(c.mode=="re"?"재시험 "+c.att+"번째":"단어시험"))+' · '+c.pos+' / '+c.qs.length+' 문제까지 풀었어요.</div><button class="btn" id="go-resume">이어서 풀기</button><button class="btn alt" id="go-drop">처음부터 다시</button></div>'}
   h+='<div class="card"><h2>회차를 고르세요</h2><div class="muted" style="margin-bottom:10px">회차마다 단어장 100개가 전부 나와요 (영→한 50 · 한→영 50, 7초). 다 맞혀야 통과!</div><div class="grid">';
   for(var i=0;i<R.length;i++){var d=u&&u.done[i];h+='<button class="rb'+(d?(d.pass?" pass":" part"):"")+'" data-r="'+i+'">'+(i+1)+'회'+(d?'<small>'+(d.pass?"✅ "+d.date.slice(5):"재시험")+'</small>':"")+'</button>'}
-  h+='</div></div><button class="btn alt" id="go-note">📒 내 오답 노트</button>';
+  h+='</div></div><button class="btn alt" id="go-note">📒 내 오답 노트</button><div style="text-align:center;margin-top:18px"><button class="link" id="go-t" style="font-size:12px;color:var(--muted)">선생님 화면</button></div>';
   app.innerHTML=h;
   var nm=$("#nm");nm.onchange=function(){S.name=nm.value.trim();save();home()};
   app.querySelectorAll(".rb").forEach(function(b){b.onclick=function(){if(!needName())return;var u=U();var r=+b.dataset.r;if(u.cur&&!sure("풀던 시험이 있어요. 한 번 더 누르면 "+(r+1)+"회를 새로 시작해요"))return;startRound(r)}});
   if($("#go-resume"))$("#go-resume").onclick=function(){play()};
   if($("#go-drop"))$("#go-drop").onclick=function(){var u=U(),c=u.cur;u.cur=null;save();if(c.mode=="note")startNote();else startRound(c.r)};
   $("#go-note").onclick=function(){if(needName())noteScreen()};
+  $("#go-t").onclick=function(){location.hash="teacher"};
 }
 var _arm=0;function sure(m){var t=Date.now();if(t-_arm<3000){_arm=0;return true}_arm=t;toast(m);return false}
 function needName(){var v=$("#nm")?$("#nm").value.trim():S.name;if(!v){toast("이름을 먼저 쓰세요");if($("#nm"))$("#nm").focus();return false}if(v!=S.name){S.name=v;save()}return true}
@@ -153,6 +177,7 @@ function finish(){var u=U(),c=u.cur,n=c.qs.length,wn=c.wrong.length;
   var pass=wn==0;
   if(c.mode!="note"){var d=u.done[c.r]||{};var first=c.first||d.first;
     u.done[c.r]={pass:pass||!!d.pass,date:today(),first:first,att:c.att,lastWrong:wn};}
+  sendWrong(c);
   var line=copyLine(c,pass);
   var h=head()+'<div class="card"><div class="muted" style="text-align:center">'+esc(S.name)+' · '+(c.mode=="note"?"오답 노트":(c.r+1)+"회"+(c.att?" 재시험 "+c.att+"번째":""))+' · 응시 날짜 '+today()+'</div>';
   h+='<div class="big '+(pass?"pass":"fail")+'">'+(pass?"통과!":"재시험")+'</div><div class="score">'+(n-wn)+' / '+n+' 맞힘 · 틀린 '+wn+'개</div>';
@@ -188,6 +213,72 @@ function noteScreen(){var u=U();var ks=Object.keys(u.note).sort(function(a,b){re
   if($("#nt"))$("#nt").onclick=function(){var u=U();if(u.cur&&!sure("풀던 시험이 있어요. 한 번 더 누르면 오답 노트를 풀어요"))return;u.cur=null;startNote()};
   if($("#ncp"))$("#ncp").onclick=function(){copyText(line)};
 }
-home();
+
+/* ===== 자동 모으기: 시험이 끝날 때마다 이름 + 틀린 단어를 선생님 구글 시트로 (학생 가입·로그인 없음, 실패해도 시험은 그대로) ===== */
+var SHEET="https://script.google.com/macros/s/AKfycbw1fQRwKvpEdAB55Lwib5ABgpgGX_uATng6vyj7HPvmYt0MM4hJF7w4Ky_q8lSjA4Su/exec";
+var OBX=KEY+"-outbox";
+function stamp(){var d=new Date();return today()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)}
+function rawPost(b){try{fetch(SHEET,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:b,keepalive:true}).catch(function(){})}catch(e){}}
+function sendWrong(c){try{if(!SHEET||!c.wrong.length)return;
+  var test=TAG+" "+(c.mode=="note"?"오답노트":(c.r+1)+"회"+(c.att?" 재시험"+c.att:""));
+  var rows=c.wrong.map(function(q){return[W(q.id)[0],String(q.id[0]+1)]});
+  var b=JSON.stringify({name:S.name,test:test,at:stamp(),mon:TAG,rows:rows});
+  var ob=[];try{ob=JSON.parse(localStorage.getItem(OBX)||"[]")}catch(e){}
+  ob.push({b:b,t:Date.now(),n:1});try{localStorage.setItem(OBX,JSON.stringify(ob.slice(-40)))}catch(e){}
+  rawPost(b)}catch(e){}}
+/* 열 때마다: 4일 안 된 것 3번까지 다시 보냄 (선생님 화면에서 같은 줄은 한 번만 셈) */
+(function(){try{var now=Date.now(),ob=JSON.parse(localStorage.getItem(OBX)||"[]").filter(function(x){return x&&x.b&&now-x.t<4*864e5&&x.n<3});ob.forEach(function(x){x.n++;rawPost(x.b)});localStorage.setItem(OBX,JSON.stringify(ob))}catch(e){}})();
+/* ===== 선생님 화면 (#teacher) ===== */
+var TP=null;
+function teacher(){stopTimer();var k="";try{k=localStorage.getItem(KEY+"-tkey")||""}catch(e){}
+  app.innerHTML=head()+'<div class="card noprint tbox"><div class="top"><h2 style="margin:0">👩‍🏫 선생님 화면</h2><button class="link" id="bk">← 학생 화면</button></div><div class="muted">학생들이 이 주소로 시험을 보면 틀린 단어가 자동으로 모여요. 학생을 골라 오답 시험지(시험·재시험)와 답지를 한 번에 인쇄해요.</div><label>비밀번호</label><input type="text" id="tk" inputmode="numeric" value="'+esc(k)+'"><button class="btn" id="tl">반 전체 오답 불러오기</button><div class="muted" id="tst"></div><div id="tpk"></div></div><div class="sheets" id="sh"></div>';
+  $("#bk").onclick=function(){location.hash="";home()};
+  $("#tl").onclick=loadClass;
+  if(k)loadClass();
+}
+function loadClass(){var key=$("#tk").value.trim(),st=$("#tst");try{localStorage.setItem(KEY+"-tkey",key)}catch(e){}
+  st.textContent="불러오는 중…";
+  fetch(SHEET+"?mon=all&key="+encodeURIComponent(key)).then(function(r){return r.json()}).then(function(j){
+    if(j.error){st.textContent="비밀번호가 틀렸어요.";return}
+    var by={},seen={};
+    (j.rows||[]).forEach(function(x){var name=String(x[0]).trim(),word=x[1],rd=+x[2],test=String(x[3]||""),at=x[4];
+      if(test.indexOf(TAG+" ")!==0||!name)return;
+      var sk=name+"|"+word+"|"+test+"|"+at;if(seen[sk])return;seen[sk]=1;
+      var row=R[rd-1];if(!row)return;var wi=-1;for(var i=0;i<row.length;i++)if(row[i][0]===word){wi=i;break}if(wi<0)return;
+      var m=by[name]=by[name]||{};var e=m[(rd-1)+"_"+wi]=m[(rd-1)+"_"+wi]||{c:0,last:""};e.c++;if(String(at)>e.last)e.last=String(at)});
+    var names=Object.keys(by).sort(function(a,b){return a.localeCompare(b,"ko")});
+    if(!names.length){st.textContent="아직 들어온 오답이 없어요.";$("#tpk").innerHTML="";return}
+    TP=by;st.textContent="불러왔어요 ✓ 학생 "+names.length+"명";pickUI(names)
+  }).catch(function(){st.textContent="불러오지 못했어요. (claude.ai 화면에서는 안 돼요. 깃허브 주소 끝에 #teacher 로 여세요)"})}
+function pickUI(names){var sel=null;try{sel=JSON.parse(localStorage.getItem(KEY+"-tsel")||"null")}catch(e){}
+  var h='<b>뽑을 학생</b><div class="row2" style="margin-top:6px"><button class="btn alt" id="pa" style="flex:1;margin:0">전체 선택</button><button class="btn alt" id="pn" style="flex:1;margin:0">전체 해제</button></div><div class="pick">'+
+  names.map(function(n){return'<label><input type="checkbox" value="'+esc(n)+'"'+(!sel||sel.indexOf(n)>=0?" checked":"")+'> '+esc(n)+' <small>'+Object.keys(TP[n]).length+'개</small></label>'}).join("")+'</div>'+
+  '<div class="row2" style="margin-top:10px"><span class="muted">회차</span><input type="number" id="r1" min="1" max="'+R.length+'" value="1"> ~ <input type="number" id="r2" min="1" max="'+R.length+'" value="'+R.length+'"><span class="muted">회 오답만</span></div>'+
+  '<button class="btn" id="pg">🖨️ 고른 학생 시험지 + 답지 만들기</button><div class="muted">학생마다 틀린 단어에서 랜덤 100개(적으면 전부), 영어 보고 뜻 쓰기. 시험·재시험은 순서가 달라요. 학생마다 [시험|재시험] → [답지|재시험 답지] 순서라 양면 인쇄하면 한 장씩이에요.</div>';
+  $("#tpk").innerHTML=h;
+  function cbs(){return [].slice.call(document.querySelectorAll("#tpk .pick input"))}
+  $("#pa").onclick=function(){cbs().forEach(function(c){c.checked=true})};
+  $("#pn").onclick=function(){cbs().forEach(function(c){c.checked=false})};
+  $("#pg").onclick=function(){var chosen=cbs().filter(function(c){return c.checked}).map(function(c){return c.value});
+    try{localStorage.setItem(KEY+"-tsel",JSON.stringify(chosen))}catch(e){}
+    var a=Math.max(1,+$("#r1").value||1),b=Math.min(R.length,+$("#r2").value||R.length);
+    makeSheets(chosen,a,b)};
+}
+function sheetQ(title,name,list,ver){return'<article class="sheet"><div class="shd"><b>원탑영어학원 · '+esc(BOOK)+' 오답 '+ver+'</b><span>'+list.length+'문제</span></div><div class="sin"><span>이름: <b>'+esc(name)+'</b></span><span>'+esc(title)+'</span><span>점수: ______ / '+list.length+'</span></div><ol class="tq">'+list.map(function(id,i){return'<li><i>'+(i+1)+'.</i><span>'+esc(W(id)[0])+'</span></li>'}).join("")+'</ol></article>'}
+function sheetK(title,name,list,ver){return'<article class="sheet"><div class="shd"><b>정답 · '+esc(BOOK)+' 오답 '+ver+'</b><span>'+esc(name)+'</span></div><div class="sin"><span>'+esc(title)+'</span></div><ol class="tk">'+list.map(function(id,i){var w=W(id);return'<li><i>'+(i+1)+'.</i><b>'+esc(w[0])+'</b> '+esc(w[2])+'</li>'}).join("")+'</ol></article>'}
+function makeSheets(names,a,b){var qs=[],ks=[],skip=[];var title=(a==1&&b==R.length?"1~"+R.length+"회 누적":a+"~"+b+"회")+" · "+today();
+  names.forEach(function(n){var ids=Object.keys(TP[n]).map(function(k){var p=k.split("_");return[+p[0],+p[1]]}).filter(function(id){return id[0]+1>=a&&id[0]+1<=b});
+    if(!ids.length){skip.push(n);return}
+    var v1=shuf(ids).slice(0,100),v2=shuf(v1);
+    qs.push(sheetQ(title,n,v1,"시험")+sheetQ(title,n,v2,"재시험"));ks.push(sheetK(title,n,v1,"시험")+sheetK(title,n,v2,"재시험"))});
+  var sh=$("#sh");
+  if(!qs.length){sh.innerHTML='<div class="card noprint muted">고른 학생 중 그 회차에 틀린 단어가 있는 학생이 없어요.</div>';return}
+  sh.innerHTML='<div class="card noprint"><b>'+qs.length+'명 · '+(qs.length*4)+'쪽</b>'+(skip.length?'<div class="muted">그 회차 오답 없음: '+esc(skip.join(", "))+'</div>':'')+'<button class="btn green" id="pp">🖨️ 인쇄</button><button class="btn alt" id="rr">🔀 다시 뽑기</button></div>'+qs.join("")+ks.join("");
+  $("#pp").onclick=function(){try{window.print()}catch(e){toast("인쇄가 안 되면 깃허브 주소에서 여세요")}};
+  $("#rr").onclick=function(){makeSheets(names,a,b)};
+  sh.scrollIntoView();
+}
+if(location.hash=="#teacher")teacher();else home();
+window.addEventListener("hashchange",function(){if(location.hash=="#teacher")teacher()});
 window.__otReady=1;
 </script></body></html>
